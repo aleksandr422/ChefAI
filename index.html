@@ -1,0 +1,2547 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChefAI — Welcome</title>
+
+    <!-- Google Fonts (allowed external resource) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================================
+         Theme tokens (switch by toggling body.dark)
+         ========================================================= */
+      :root {
+        --bg: #f7f3ee;
+        --card: #fffdfb;
+        --accent: #f26b3f;
+        --accent-dark: #df5930;
+        --text: #2d2a26;
+        --muted: #8a8178;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+
+        --phone-shadow: 0 30px 70px rgba(0, 0, 0, 0.18);
+        --inner-border: inset 0 0 0 8px #111;
+        --radius-phone: 40px;
+        --radius-lg: 24px;
+        --radius-md: 18px;
+
+        --t: 0.4s;
+        --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+      }
+
+      body.dark {
+        --bg: #1c1a18;
+        --card: #26221f;
+        --accent: #ff7a4d;
+        --accent-dark: #e8683e;
+        --text: #f3ede4;
+        --muted: #9a9189;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+
+        --phone-shadow: 0 36px 90px rgba(0, 0, 0, 0.55);
+        --inner-border: inset 0 0 0 8px #0b0b0b;
+      }
+
+      /* Smooth palette transitions */
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: linear-gradient(180deg, #f8f4ef 0%, #efe6dc 100%);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 28px 16px;
+      }
+
+      /* Only theme-dependent colors transition */
+      .phone,
+      .screen-viewport,
+      .theme-toggle,
+      .logo,
+      .title,
+      .desc,
+      .cta {
+        transition:
+          background-color var(--t) var(--ease),
+          color var(--t) var(--ease),
+          box-shadow var(--t) var(--ease),
+          transform 0.25s var(--ease),
+          border-color var(--t) var(--ease),
+          filter var(--t) var(--ease);
+      }
+
+      /* =========================================================
+         Phone mock (centered)
+         ========================================================= */
+      .phone {
+        width: min(400px, 92vw);
+        height: min(850px, 92vh);
+        border-radius: var(--radius-phone);
+        background: #0f0f0f;
+        box-shadow: var(--phone-shadow);
+        position: relative;
+        padding: 14px;
+      }
+
+      .screen-viewport {
+        height: 100%;
+        border-radius: calc(var(--radius-phone) - 14px);
+        background: var(--bg);
+        box-shadow: var(--inner-border);
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Notch cutout */
+      .notch {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 140px;
+        height: 28px;
+        border-radius: 999px;
+        background: #090909;
+        box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+        z-index: 5;
+      }
+
+      /* =========================================================
+         Theme toggle (top-right)
+         ========================================================= */
+      .theme-toggle {
+        position: absolute;
+        top: 50px;
+        right: 24px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--card);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        z-index: 6;
+        user-select: none;
+      }
+
+      .theme-toggle:hover {
+        transform: scale(1.1) rotate(-8deg);
+      }
+
+      .theme-toggle:active {
+        transform: scale(1.05) rotate(-4deg);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        outline-offset: 3px;
+      }
+
+      .theme-toggle .icon {
+        font-size: 18px;
+        line-height: 1;
+        transform: translateY(-1px);
+      }
+
+      /* =========================================================
+         Floating ingredient emojis (decor)
+         ========================================================= */
+      .floaters {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .floater {
+        position: absolute;
+        right: 24px;
+        font-size: 28px;
+        opacity: 0.9;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.08));
+        animation: float 4s ease-in-out infinite;
+        transform: translateZ(0);
+      }
+
+      .floater.tomato {
+        top: 120px;
+        animation-delay: 0s;
+      }
+
+      .floater.cheese {
+        top: 230px;
+        right: 56px;
+        animation-delay: 1s;
+      }
+
+      .floater.egg {
+        top: 390px;
+        animation-delay: 2s;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      /* =========================================================
+         Center content stack
+         ========================================================= */
+      /* =========================================================
+         Horizontal screens container (slide navigation)
+         ========================================================= */
+      .screens {
+        position: relative;
+        height: 100%;
+        display: flex;
+        width: 100%;
+        transform: translateX(0%);
+        transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
+        z-index: 3;
+      }
+
+      section.screen {
+        width: 100%;
+        flex: 0 0 100%;
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 70px 24px 140px; /* extra bottom padding for nav + chat FAB */
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Hide scrollbar but keep scroll functionality */
+      section.screen::-webkit-scrollbar {
+        display: none;
+      }
+      section.screen {
+        scrollbar-width: none;
+      }
+
+      .screen-content {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        position: relative;
+      }
+
+      .screen-content.centered {
+        justify-content: center;
+      }
+
+      .screen-content.top {
+        justify-content: flex-start;
+      }
+
+      .logo {
+        width: 78px;
+        height: 78px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #f26b3f 0%, #ff9a62 100%);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 18px 30px rgba(242, 107, 63, 0.25);
+        margin-bottom: 24px;
+      }
+
+      .logo span {
+        font-size: 36px;
+        line-height: 1;
+        transform: translateY(1px);
+      }
+
+      .title {
+        margin: 0 0 18px;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 42px;
+        line-height: 1;
+        letter-spacing: -0.5px;
+        color: var(--text);
+      }
+
+      .desc {
+        margin: 0 0 36px;
+        max-width: 320px;
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .cta {
+        width: 100%;
+        border: 0;
+        border-radius: var(--radius-md);
+        padding: 18px 24px;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        background: var(--accent);
+        box-shadow: 0 10px 24px rgba(242, 107, 63, 0.3);
+        cursor: pointer;
+      }
+
+      .cta:hover {
+        background: var(--accent-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(242, 107, 63, 0.35);
+      }
+
+      .cta:active {
+        transform: translateY(0px);
+      }
+
+      .cta:focus-visible {
+        outline: 3px solid color-mix(in srgb, #ffffff 30%, var(--accent) 70%);
+        outline-offset: 4px;
+      }
+
+      /* =========================================================
+         Products screen UI
+         ========================================================= */
+      .h2 {
+        margin: 0 0 6px;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 28px;
+        letter-spacing: -0.4px;
+        color: var(--text);
+      }
+
+      .sub {
+        margin: 0 0 20px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--muted);
+        max-width: 330px;
+      }
+
+      .card {
+        width: 100%;
+        background: var(--card);
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        margin-bottom: 16px;
+      }
+
+      .ingredients {
+        width: 100%;
+        min-height: 90px;
+        resize: none;
+        border: 0;
+        outline: none;
+        border-radius: 18px;
+        padding: 16px;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--text);
+        background: rgba(0, 0, 0, 0.04);
+      }
+
+      body.dark .ingredients {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .ingredients::placeholder {
+        color: var(--muted);
+        opacity: 0.9;
+      }
+
+      .camera {
+        margin-top: 14px;
+        width: 100%;
+        border: 2px dashed rgba(0, 0, 0, 0.1);
+        background: transparent;
+        border-radius: 18px;
+        padding: 14px;
+        cursor: pointer;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text);
+        transition:
+          border-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          transform 0.25s var(--ease);
+      }
+
+      body.dark .camera {
+        border-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .camera:hover {
+        border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+        color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .chip {
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--text);
+        cursor: pointer;
+        user-select: none;
+        transition:
+          transform 0.25s var(--ease),
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          border-color 0.25s var(--ease);
+      }
+
+      body.dark .chip {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .chip.is-active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: transparent;
+        transform: scale(1.05);
+      }
+
+      .find {
+        margin-top: 4px;
+        width: 100%;
+      }
+
+      /* =========================================================
+         Recipes screen UI
+         ========================================================= */
+      .recipes-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .recipes-title {
+        margin: 0;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 26px;
+        letter-spacing: -0.4px;
+        color: var(--text);
+      }
+
+      .recipes-subtitle {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .recipes-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        border: 0;
+        background: var(--card);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.25s var(--ease), filter 0.25s var(--ease);
+      }
+
+      .icon-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.02);
+      }
+
+      .icon-btn:active {
+        transform: translateY(0px);
+      }
+
+      .icon-btn .ico {
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: #ea4b3c;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 8px 16px rgba(234, 75, 60, 0.25);
+      }
+
+      .badge[hidden] {
+        display: none;
+      }
+
+      .ai-bar {
+        background: linear-gradient(135deg, rgba(242, 107, 63, 0.1), rgba(125, 143, 99, 0.1));
+        border: 1px solid rgba(242, 107, 63, 0.2);
+        border-radius: 20px;
+        padding: 14px;
+        margin-bottom: 18px;
+      }
+
+      body.dark .ai-bar {
+        border-color: rgba(255, 122, 77, 0.22);
+      }
+
+      .ai-note {
+        margin: 0 0 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+      }
+
+      .filter-chip {
+        flex: 1;
+        padding: 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        transition:
+          transform 0.25s var(--ease),
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          border-color 0.25s var(--ease);
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body.dark .filter-chip {
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+
+      .filter-chip:hover {
+        transform: translateY(-1px);
+      }
+
+      .filter-chip .f-emoji {
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .filter-chip .f-label {
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 12px;
+        line-height: 1.1;
+      }
+
+      .filter-chip.is-active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: transparent;
+      }
+
+      .recipes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 6px;
+      }
+
+      .recipe-card {
+        background: var(--card);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        cursor: pointer;
+        transform: translateY(0);
+        transition: transform 0.3s var(--ease);
+        animation: fadeUp 0.6s ease both;
+      }
+
+      .recipe-card:hover {
+        transform: translateY(-4px);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero {
+        height: 170px;
+        position: relative;
+        background: linear-gradient(135deg, #ffd54f, #ef6c00);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(900px 260px at 20% 10%, rgba(255, 255, 255, 0.25), transparent 55%);
+        pointer-events: none;
+      }
+
+      .hero-emoji {
+        position: absolute;
+        right: 16px;
+        bottom: 14px;
+        font-size: 38px;
+        line-height: 1;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.2));
+      }
+
+      .save-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 0;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.14);
+        transition: transform 0.25s var(--ease), background-color 0.25s var(--ease);
+      }
+
+      .save-btn:hover {
+        transform: scale(1.05);
+      }
+
+      .save-btn .heart {
+        font-size: 16px;
+        line-height: 1;
+      }
+
+      .match-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(125, 143, 99, 0.95);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1px;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.16);
+        max-width: calc(100% - 92px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .match-badge.is-perfect {
+        background: rgba(125, 143, 99, 0.98);
+      }
+
+      .recipe-body {
+        padding: 18px;
+      }
+
+      .recipe-title {
+        margin: 0;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: -0.35px;
+        color: var(--text);
+      }
+
+      .meta {
+        margin: 12px 0;
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .row-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 0 0 6px;
+      }
+
+      .row-label.miss {
+        color: var(--accent);
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .pill {
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .pill.used {
+        background: rgba(125, 143, 99, 0.15);
+        color: #5a6e3f;
+      }
+
+      body.dark .pill.used {
+        background: rgba(125, 143, 99, 0.22);
+        color: #b9d39a;
+      }
+
+      .pill.missing {
+        background: rgba(242, 107, 63, 0.12);
+        color: var(--accent);
+      }
+
+      .tags-row {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .mini-tag {
+        background: rgba(0, 0, 0, 0.04);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      body.dark .mini-tag {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      /* =========================================================
+         Cooking screen UI (dynamic)
+         ========================================================= */
+      .cook-empty {
+        min-height: calc(100% - 12px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+        padding-top: 10px;
+      }
+
+      .cook-empty .big-emoji {
+        font-size: 64px;
+        opacity: 0.5;
+        line-height: 1;
+      }
+
+      .cook-empty .empty-title {
+        margin: 0;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: -0.3px;
+        color: var(--text);
+      }
+
+      .cook-empty .empty-text {
+        margin: 0;
+        max-width: 280px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .cook-header {
+        margin-bottom: 18px;
+      }
+
+      .cook-title {
+        margin: 0;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 26px;
+        letter-spacing: -0.4px;
+        color: var(--text);
+      }
+
+      .cook-subtitle {
+        margin: 6px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .step-card {
+        background: var(--card);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .step-hero {
+        height: 170px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        background: linear-gradient(135deg, #ffb300, #ef6c00);
+      }
+
+      .step-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(900px 260px at 20% 10%, rgba(255, 255, 255, 0.22), transparent 60%);
+        pointer-events: none;
+      }
+
+      .step-emoji {
+        font-size: 88px;
+        line-height: 1;
+        filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.22));
+        z-index: 1;
+      }
+
+      .step-body {
+        padding: 20px;
+      }
+
+      .progress-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .progress-step {
+        font-size: 13px;
+        font-weight: 700;
+        color: #5a6e3f;
+      }
+
+      body.dark .progress-step {
+        color: #b9d39a;
+      }
+
+      .progress-pct {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .bar {
+        height: 6px;
+        background: rgba(0, 0, 0, 0.06);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      body.dark .bar {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .bar > .fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, rgba(125, 143, 99, 1), var(--accent));
+        transition: width 0.5s var(--ease);
+      }
+
+      .step-title {
+        margin: 16px 0 10px;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: -0.35px;
+        color: var(--text);
+      }
+
+      .step-desc {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .timer {
+        margin-top: 18px;
+        background: rgba(0, 0, 0, 0.04);
+        border-radius: 22px;
+        padding: 20px;
+      }
+
+      body.dark .timer {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .time {
+        font-size: 42px;
+        font-weight: 700;
+        letter-spacing: -1px;
+        color: var(--text);
+        text-align: center;
+        margin: 0 0 14px;
+        animation: timePulse 1.6s ease-in-out infinite;
+      }
+
+      @keyframes timePulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.96;
+        }
+        50% {
+          transform: scale(1.015);
+          opacity: 1;
+        }
+      }
+
+      .timer-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        flex: 1;
+        border: 0;
+        border-radius: 16px;
+        padding: 14px 14px;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: transform 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 10px 24px rgba(242, 107, 63, 0.24);
+      }
+
+      .btn.primary:hover {
+        background: var(--accent-dark);
+        transform: translateY(-1px);
+      }
+
+      .btn.secondary {
+        background: rgba(0, 0, 0, 0.06);
+        color: var(--text);
+      }
+
+      body.dark .btn.secondary {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .btn.secondary:hover {
+        transform: translateY(-1px);
+      }
+
+      .nav-row {
+        margin-top: 18px;
+        display: flex;
+        gap: 12px;
+      }
+
+      .nav-row .btn {
+        border-radius: 18px;
+        padding: 16px 14px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .btn.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* =========================================================
+         Bottom tab bar (floating)
+         ========================================================= */
+      .tabbar {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 18px;
+        width: 90%;
+        padding: 8px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        z-index: 30;
+      }
+
+      body.dark .tabbar {
+        background: rgba(40, 36, 32, 0.85);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      }
+
+      .tab {
+        flex: 1;
+        padding: 10px 4px;
+        border-radius: 14px;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        color: var(--muted);
+        transition:
+          transform 0.25s var(--ease),
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          box-shadow 0.25s var(--ease);
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .tab:hover {
+        transform: translateY(-1px);
+      }
+
+      .tab:active {
+        transform: translateY(0px);
+      }
+
+      .tab:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        outline-offset: 3px;
+      }
+
+      .tab .tab-icon {
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .tab .tab-label {
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 11px;
+        line-height: 1.1;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .tab.is-active {
+        background: var(--accent);
+        box-shadow: 0 10px 22px rgba(242, 107, 63, 0.28);
+      }
+
+      .tab.is-active .tab-label {
+        color: #ffffff;
+      }
+
+      /* Emojis are already colored; keep label white for active state */
+      .tab.is-active {
+        color: #ffffff;
+      }
+
+      /* =========================================================
+         Floating chat FAB (assistant)
+         ========================================================= */
+      .fab {
+        position: absolute;
+        bottom: 108px;
+        right: 18px;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 0;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+        background: linear-gradient(135deg, #f26b3f 0%, #ff9a62 100%);
+        box-shadow: 0 8px 24px rgba(242, 107, 63, 0.5);
+        z-index: 35;
+        animation: pulseShadow 2.5s ease-in-out infinite;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .fab:hover {
+        transform: scale(1.1);
+      }
+
+      .fab:active {
+        transform: scale(1.05);
+      }
+
+      .fab:focus-visible {
+        outline: 3px solid color-mix(in srgb, #ffffff 40%, var(--accent) 60%);
+        outline-offset: 4px;
+      }
+
+      .fab .fab-icon {
+        font-size: 22px;
+        line-height: 1;
+        transform: translateY(1px);
+      }
+
+      @keyframes pulseShadow {
+        0%,
+        100% {
+          box-shadow: 0 8px 24px rgba(242, 107, 63, 0.45);
+        }
+        50% {
+          box-shadow: 0 12px 34px rgba(242, 107, 63, 0.65);
+        }
+      }
+
+      /* =========================================================
+         Placeholder screen (non-home tabs)
+         ========================================================= */
+      .placeholder {
+        margin-top: 6px;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--card) 78%, transparent);
+        box-shadow: var(--shadow);
+        max-width: 340px;
+        display: none;
+      }
+
+      .placeholder.is-visible {
+        display: block;
+      }
+
+      .placeholder-title {
+        margin: 0 0 6px;
+        font-family: Fraunces, ui-serif, Georgia, serif;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: -0.2px;
+        color: var(--text);
+      }
+
+      .placeholder-text {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      /* =========================================================
+         Subtle premium grain + vignette (very light)
+         ========================================================= */
+      .screen-viewport::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(1200px 700px at 18% 22%, rgba(242, 107, 63, 0.07), transparent 52%),
+          radial-gradient(900px 520px at 85% 78%, rgba(0, 0, 0, 0.05), transparent 55%);
+        opacity: 1;
+        pointer-events: none;
+        transition: opacity var(--t) var(--ease);
+        z-index: 1;
+      }
+
+      body.dark .screen-viewport::before {
+        opacity: 0.85;
+      }
+
+      /* Accessibility: reduce motion */
+      @media (prefers-reduced-motion: reduce) {
+        .floater {
+          animation: none;
+        }
+        .theme-toggle:hover,
+        .cta:hover {
+          transform: none;
+        }
+        .phone,
+        .screen-viewport,
+        .theme-toggle,
+        .logo,
+        .title,
+        .desc,
+        .cta {
+          transition: none;
+        }
+      }
+
+      /* Small screens: keep proportions pleasant */
+      @media (max-height: 740px) {
+        .content {
+          padding-top: 72px;
+          padding-bottom: 92px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .title {
+          font-size: 40px;
+        }
+        .desc {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="phone" aria-label="ChefAI welcome screen phone mockup">
+      <section class="screen-viewport" role="group" aria-label="ChefAI App">
+        <div class="notch" aria-hidden="true"></div>
+
+        <button class="theme-toggle" type="button" aria-label="Toggle theme">
+          <span class="icon" aria-hidden="true">🌙</span>
+        </button>
+
+        <div class="screens" aria-live="polite">
+          <!-- SCREEN 1: Welcome / Home -->
+          <section class="screen" data-screen="home" aria-label="ChefAI Welcome">
+            <div class="floaters" aria-hidden="true">
+              <div class="floater tomato">🍅</div>
+              <div class="floater cheese">🧀</div>
+              <div class="floater egg">🥚</div>
+            </div>
+
+            <div class="screen-content centered">
+              <div class="logo" aria-hidden="true">
+                <span>👨‍🍳</span>
+              </div>
+
+              <h1 class="title">ChefAI</h1>
+
+              <p class="desc">
+                Cook with what you have. Just enter your ingredients and ChefAI will
+                suggest delicious meals in seconds.
+              </p>
+
+              <button class="cta" type="button" data-action="start">Start cooking</button>
+            </div>
+          </section>
+
+          <!-- SCREEN 2: Products -->
+          <section class="screen" data-screen="products" aria-label="Products">
+            <div class="screen-content top">
+              <h2 class="h2">Что есть дома?</h2>
+              <p class="sub">Введи ингредиенты вручную или сфотографируй продукты.</p>
+
+              <div class="card">
+                <textarea
+                  class="ingredients"
+                  placeholder="Например: яйца, сыр, паста, помидоры..."
+                  aria-label="Ingredients input"
+                ></textarea>
+
+                <button class="camera" type="button" data-action="camera">
+                  📸&nbsp;Сфотографировать продукты
+                </button>
+
+                <div class="chips" aria-label="Ingredient tags">
+                  <div class="chip is-active" data-chip="tomato">🍅&nbsp;Помидор</div>
+                  <div class="chip is-active" data-chip="eggs">🥚&nbsp;Яйца</div>
+                  <div class="chip" data-chip="cheese">🧀&nbsp;Сыр</div>
+                  <div class="chip" data-chip="garlic">🧄&nbsp;Чеснок</div>
+                  <div class="chip" data-chip="basil">🥬&nbsp;Базилик</div>
+                  <div class="chip" data-chip="onion">🧅&nbsp;Лук</div>
+                </div>
+              </div>
+
+              <button class="cta find" type="button" data-action="find">Найти рецепты</button>
+            </div>
+          </section>
+
+          <!-- SCREEN 3: Recipes placeholder (next step) -->
+          <section class="screen" data-screen="recipes" aria-label="Recipes">
+            <div class="screen-content top" data-recipes-screen>
+              <header class="recipes-header">
+                <div>
+                  <h2 class="recipes-title">Рецепты для тебя</h2>
+                  <p class="recipes-subtitle" data-recipes-subtitle>10 идей из твоих продуктов</p>
+                </div>
+
+                <div class="recipes-actions">
+                  <button class="icon-btn" type="button" data-action="open-favorites" aria-label="Open favorites">
+                    <span class="ico" aria-hidden="true">❤️</span>
+                    <span class="badge" data-badge="favorites" hidden>0</span>
+                  </button>
+                  <button class="icon-btn" type="button" data-action="open-list" aria-label="Open shopping list">
+                    <span class="ico" aria-hidden="true">🛒</span>
+                    <span class="badge" data-badge="list" hidden>0</span>
+                  </button>
+                </div>
+              </header>
+
+              <section class="ai-bar" aria-label="ChefAI suggestion filters">
+                <p class="ai-note">✨ ChefAI предлагает варианты получше</p>
+                <div class="filters" role="tablist" aria-label="Recipe filters">
+                  <button class="filter-chip is-active" type="button" data-filter="all" role="tab" aria-selected="true">
+                    <div class="f-emoji" aria-hidden="true">🍽</div>
+                    <div class="f-label">Все</div>
+                  </button>
+                  <button class="filter-chip" type="button" data-filter="healthier" role="tab" aria-selected="false">
+                    <div class="f-emoji" aria-hidden="true">🥗</div>
+                    <div class="f-label">Полезнее</div>
+                  </button>
+                  <button class="filter-chip" type="button" data-filter="cheaper" role="tab" aria-selected="false">
+                    <div class="f-emoji" aria-hidden="true">💰</div>
+                    <div class="f-label">Дешевле</div>
+                  </button>
+                  <button class="filter-chip" type="button" data-filter="faster" role="tab" aria-selected="false">
+                    <div class="f-emoji" aria-hidden="true">⚡</div>
+                    <div class="f-label">Быстрее</div>
+                  </button>
+                </div>
+              </section>
+
+              <div class="recipes-list" data-recipes-list></div>
+            </div>
+          </section>
+
+          <!-- Remaining screens placeholders -->
+          <section class="screen" data-screen="cooking" aria-label="Cooking">
+            <div class="screen-content top" data-cooking-root></div>
+          </section>
+
+          <section class="screen" data-screen="favorites" aria-label="Favorites">
+            <div class="screen-content top">
+              <h2 class="h2">Избранное</h2>
+              <p class="sub">Экран в разработке.</p>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="list" aria-label="List">
+            <div class="screen-content top">
+              <h2 class="h2">Список</h2>
+              <p class="sub">Экран в разработке.</p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Floating assistant button -->
+        <button class="fab" type="button" aria-label="Open ChefAI chat assistant">
+          <span class="fab-icon" aria-hidden="true">💬</span>
+        </button>
+
+        <!-- Bottom navigation -->
+        <nav class="tabbar" aria-label="Bottom navigation">
+          <button class="tab is-active" type="button" data-tab="home" aria-current="page">
+            <div class="tab-icon" aria-hidden="true">🏠</div>
+            <div class="tab-label">Главная</div>
+          </button>
+          <button class="tab" type="button" data-tab="products">
+            <div class="tab-icon" aria-hidden="true">🥕</div>
+            <div class="tab-label">Продукты</div>
+          </button>
+          <button class="tab" type="button" data-tab="recipes">
+            <div class="tab-icon" aria-hidden="true">📖</div>
+            <div class="tab-label">Рецепты</div>
+          </button>
+          <button class="tab" type="button" data-tab="cooking">
+            <div class="tab-icon" aria-hidden="true">🔥</div>
+            <div class="tab-label">Готовим</div>
+          </button>
+          <button class="tab" type="button" data-tab="favorites">
+            <div class="tab-icon" aria-hidden="true">❤️</div>
+            <div class="tab-label">Избр.</div>
+          </button>
+          <button class="tab" type="button" data-tab="list">
+            <div class="tab-icon" aria-hidden="true">🛒</div>
+            <div class="tab-label">Список</div>
+          </button>
+        </nav>
+      </section>
+    </main>
+
+    <script>
+      // Theme toggle: swaps CSS variable palette via body.dark.
+      (function () {
+        const body = document.body;
+        const toggle = document.querySelector(".theme-toggle");
+        const icon = toggle?.querySelector(".icon");
+        const tabs = Array.from(document.querySelectorAll(".tabbar .tab"));
+        const screensEl = document.querySelector(".screens");
+        const screenEls = Array.from(document.querySelectorAll(".screens > section.screen"));
+        const chips = Array.from(document.querySelectorAll(".chip"));
+        const startBtn = document.querySelector('[data-action="start"]');
+        const findBtn = document.querySelector('[data-action="find"]');
+        const recipesListEl = document.querySelector("[data-recipes-list]");
+        const recipesSubtitleEl = document.querySelector("[data-recipes-subtitle]");
+        const filterEls = Array.from(document.querySelectorAll(".filter-chip"));
+        const openFavoritesBtn = document.querySelector('[data-action="open-favorites"]');
+        const openListBtn = document.querySelector('[data-action="open-list"]');
+        const favBadge = document.querySelector('[data-badge="favorites"]');
+        const listBadge = document.querySelector('[data-badge="list"]');
+
+        const STORAGE_KEY = "chefai_theme";
+        const ORDER = ["home", "products", "recipes", "cooking", "favorites", "list"];
+        let current = "home";
+        let activeFilter = "all";
+
+        // User ingredients (from Products screen)
+        const userIngredients = ["помидор", "яйца", "сыр", "чеснок", "базилик", "лук"];
+
+        // Steps data (exact as provided)
+        const recipeSteps = {
+          "Омлет с сыром и помидорами": [
+            {
+              title: "Подготовь продукты",
+              description:
+                "Помой и нарежь помидоры кубиками. Натри сыр на крупной тёрке. Мелко нарежь лук.",
+              emoji: "🔪",
+              gradient: "linear-gradient(135deg, #aed581, #558b2f)",
+              timer: 0,
+            },
+            {
+              title: "Взбей яйца",
+              description:
+                "Разбей 3 яйца в миску, добавь щепотку соли и перца. Взбей вилкой до однородности.",
+              emoji: "🥚",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 60,
+            },
+            {
+              title: "Обжарь начинку",
+              description:
+                "Разогрей сковороду с маслом. Обжарь лук 2 минуты до прозрачности, добавь помидоры на 2 минуты.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 240,
+            },
+            {
+              title: "Залей яйцами",
+              description:
+                "Вылей взбитые яйца на сковороду, посыпь сыром. Накрой крышкой и готовь на медленном огне 4 минуты.",
+              emoji: "🍳",
+              gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
+              timer: 240,
+            },
+            {
+              title: "Подавай!",
+              description:
+                "Аккуратно сними омлет на тарелку. Укрась свежей зеленью и подавай горячим.",
+              emoji: "🍽",
+              gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
+              timer: 0,
+            },
+          ],
+
+          "Брускетта с томатами и базиликом": [
+            {
+              title: "Нарежь хлеб",
+              description:
+                "Нарежь багет ломтиками толщиной 1.5 см под углом — так получится больше поверхности.",
+              emoji: "🍞",
+              gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+              timer: 0,
+            },
+            {
+              title: "Обжарь хлеб",
+              description:
+                "Подсуши хлеб на сухой сковороде или в тостере 2 минуты с каждой стороны до золотистой корочки.",
+              emoji: "🔥",
+              gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
+              timer: 240,
+            },
+            {
+              title: "Натри чесноком",
+              description:
+                "Разрежь зубчик чеснока пополам и натри тёплые ломтики хлеба срезом — это даст аромат без жжения.",
+              emoji: "🧄",
+              gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+              timer: 0,
+            },
+            {
+              title: "Подготовь томаты",
+              description:
+                "Нарежь помидоры мелким кубиком, добавь рубленый базилик, оливковое масло, соль.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
+              timer: 0,
+            },
+            {
+              title: "Собери и подавай",
+              description:
+                "Выложи томатную смесь на хлеб горкой. Подавай сразу — иначе хлеб размокнет.",
+              emoji: "🥗",
+              gradient: "linear-gradient(135deg, #aed581, #33691e)",
+              timer: 0,
+            },
+          ],
+
+          Шакшука: [
+            {
+              title: "Обжарь основу",
+              description:
+                "Разогрей оливковое масло, обжарь нарезанный лук 3 минуты, добавь чеснок и перец на 2 минуты.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 300,
+            },
+            {
+              title: "Добавь помидоры",
+              description:
+                "Добавь нарезанные помидоры, посоли, поперчи. Туши на среднем огне 8 минут до густого соуса.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
+              timer: 480,
+            },
+            {
+              title: "Сделай лунки",
+              description:
+                "Ложкой сделай 4 углубления в соусе. Аккуратно разбей в каждое по яйцу.",
+              emoji: "🥚",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 0,
+            },
+            {
+              title: "Запеки яйца",
+              description:
+                "Накрой крышкой и готовь 5–7 минут на медленном огне, пока белок не схватится, а желток останется жидким.",
+              emoji: "🍳",
+              gradient: "linear-gradient(135deg, #e57373, #6d1b1b)",
+              timer: 360,
+            },
+            {
+              title: "Подавай!",
+              description:
+                "Посыпь свежей зеленью. Подавай прямо на сковороде с хлебом для макания.",
+              emoji: "🍽",
+              gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
+              timer: 0,
+            },
+          ],
+
+          "Фриттата с сыром и зеленью": [
+            {
+              title: "Разогрей духовку",
+              description:
+                "Включи духовку на 180°C. Возьми чугунную сковороду — она пойдёт и на плиту, и в духовку.",
+              emoji: "🔥",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 0,
+            },
+            {
+              title: "Подготовь основу",
+              description: "Взбей 6 яиц с щепоткой соли. Натри сыр. Мелко нарежь лук и базилик.",
+              emoji: "🥚",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 0,
+            },
+            {
+              title: "Обжарь лук",
+              description: "В сковороде обжарь лук на оливковом масле 3 минуты до мягкости.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
+              timer: 180,
+            },
+            {
+              title: "Залей яйцами",
+              description:
+                "Вылей взбитые яйца, равномерно распредели сыр и базилик. Готовь 3 минуты на плите.",
+              emoji: "🍳",
+              gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
+              timer: 180,
+            },
+            {
+              title: "Запеки в духовке",
+              description: "Переставь сковороду в духовку на 12 минут до золотистой корочки сверху.",
+              emoji: "🥧",
+              gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
+              timer: 720,
+            },
+            {
+              title: "Подавай!",
+              description:
+                "Дай постоять 2 минуты, нарежь как пирог. Подавай тёплой или холодной.",
+              emoji: "🍽",
+              gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
+              timer: 0,
+            },
+          ],
+
+          "Томатный суп с базиликом": [
+            {
+              title: "Подготовь овощи",
+              description:
+                "Нарежь лук кубиками, измельчи чеснок. Помидоры обдай кипятком и сними кожицу, нарежь крупно.",
+              emoji: "🔪",
+              gradient: "linear-gradient(135deg, #aed581, #558b2f)",
+              timer: 0,
+            },
+            {
+              title: "Обжарь основу",
+              description:
+                "В кастрюле обжарь лук на оливковом масле 4 минуты, добавь чеснок на 1 минуту.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 300,
+            },
+            {
+              title: "Туши помидоры",
+              description:
+                "Добавь помидоры, посоли. Туши на среднем огне 15 минут, пока не превратятся в густой соус.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #c62828, #6d1b1b)",
+              timer: 900,
+            },
+            {
+              title: "Добавь базилик и сливки",
+              description:
+                "Влей сливки, добавь рубленый базилик. Прогрей 2 минуты, не давая закипеть.",
+              emoji: "🌿",
+              gradient: "linear-gradient(135deg, #aed581, #33691e)",
+              timer: 120,
+            },
+            {
+              title: "Пюрируй и подавай",
+              description:
+                "Взбей блендером до бархатной текстуры. Подавай с сухариками и листочком базилика.",
+              emoji: "🍲",
+              gradient: "linear-gradient(135deg, #c62828, #6d1b1b)",
+              timer: 0,
+            },
+          ],
+
+          "Чесночные гренки с сыром": [
+            {
+              title: "Натри сыр",
+              description: "Натри сыр на мелкой тёрке. Измельчи чеснок прессом или ножом.",
+              emoji: "🧀",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 0,
+            },
+            {
+              title: "Сделай масло",
+              description:
+                "Смешай мягкое сливочное масло с чесноком и щепоткой соли до однородности.",
+              emoji: "🧈",
+              gradient: "linear-gradient(135deg, #ffe082, #ff8f00)",
+              timer: 0,
+            },
+            {
+              title: "Намажь хлеб",
+              description: "Намажь чесночное масло на ломтики хлеба, равномерно посыпь сыром.",
+              emoji: "🍞",
+              gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+              timer: 0,
+            },
+            {
+              title: "Запеки",
+              description:
+                "Отправь в разогретую до 200°C духовку на 5 минут до плавления сыра и золотистой корочки.",
+              emoji: "🔥",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 300,
+            },
+          ],
+
+          "Запечённые помидоры с сыром": [
+            {
+              title: "Разогрей духовку",
+              description: "Включи духовку на 190°C. Подготовь форму для запекания.",
+              emoji: "🔥",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 0,
+            },
+            {
+              title: "Подготовь помидоры",
+              description:
+                "Разрежь помидоры пополам, выложи срезом вверх в форму. Посоли, поперчи, сбрызни маслом.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #ff7043, #b71c1c)",
+              timer: 0,
+            },
+            {
+              title: "Добавь чеснок и сыр",
+              description: "Посыпь измельчённым чесноком, рубленым базиликом и тёртым сыром.",
+              emoji: "🧀",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 0,
+            },
+            {
+              title: "Запеки",
+              description: "Запекай 15 минут до мягкости помидоров и золотистой сырной корочки.",
+              emoji: "🧀",
+              gradient: "linear-gradient(135deg, #ff7043, #b71c1c)",
+              timer: 900,
+            },
+            {
+              title: "Подавай!",
+              description: "Дай немного остыть. Подавай как закуску или гарнир к мясу.",
+              emoji: "🍽",
+              gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
+              timer: 0,
+            },
+          ],
+
+          "Луковый суп": [
+            {
+              title: "Карамелизуй лук",
+              description:
+                "Нарежь 4 крупные луковицы тонкими полукольцами. Туши на сливочном масле 25 минут до золотисто-карамельного цвета.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #a1887f, #4e342e)",
+              timer: 1500,
+            },
+            {
+              title: "Добавь чеснок",
+              description: "Добавь измельчённый чеснок, готовь 1 минуту до аромата.",
+              emoji: "🧄",
+              gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+              timer: 60,
+            },
+            {
+              title: "Влей бульон",
+              description: "Влей горячий бульон, посоли, поперчи. Вари 15 минут на медленном огне.",
+              emoji: "🍲",
+              gradient: "linear-gradient(135deg, #a1887f, #4e342e)",
+              timer: 900,
+            },
+            {
+              title: "Подготовь гренки",
+              description: "Подсуши ломтики хлеба, посыпь тёртым сыром.",
+              emoji: "🍞",
+              gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+              timer: 0,
+            },
+            {
+              title: "Запеки и подавай",
+              description:
+                "Разлей суп по жаропрочным мискам, положи сверху гренку с сыром, запеки под грилем 3 минуты до расплавления сыра.",
+              emoji: "🧀",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 180,
+            },
+          ],
+
+          "Капрезе на скорую руку": [
+            {
+              title: "Нарежь помидоры",
+              description:
+                "Нарежь помидоры кружочками толщиной 5 мм. Выложи на тарелку внахлёст.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
+              timer: 0,
+            },
+            {
+              title: "Добавь сыр",
+              description:
+                "Между ломтиками помидоров выложи кружочки сыра — должен получиться полосатый узор.",
+              emoji: "🧀",
+              gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
+              timer: 0,
+            },
+            {
+              title: "Заправь и подавай",
+              description:
+                "Посоли, поперчи, сбрызни оливковым маслом. Укрась листьями базилика. Подавай немедленно.",
+              emoji: "🌿",
+              gradient: "linear-gradient(135deg, #aed581, #33691e)",
+              timer: 0,
+            },
+          ],
+
+          "Яичница с луком и помидорами": [
+            {
+              title: "Подготовь продукты",
+              description: "Нарежь лук полукольцами, помидоры — крупными кубиками.",
+              emoji: "🔪",
+              gradient: "linear-gradient(135deg, #aed581, #558b2f)",
+              timer: 0,
+            },
+            {
+              title: "Обжарь лук",
+              description: "Разогрей сковороду с маслом, обжарь лук 3 минуты до мягкости.",
+              emoji: "🧅",
+              gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
+              timer: 180,
+            },
+            {
+              title: "Добавь помидоры",
+              description: "Добавь помидоры на сковороду, посоли, готовь 2 минуты.",
+              emoji: "🍅",
+              gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
+              timer: 120,
+            },
+            {
+              title: "Разбей яйца",
+              description:
+                "Аккуратно разбей яйца поверх овощей. Накрой крышкой и готовь 3 минуты на медленном огне.",
+              emoji: "🍳",
+              gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
+              timer: 180,
+            },
+          ],
+        };
+
+        // Recipes data (exact as provided)
+        const RECIPES = [
+          {
+            title: "Омлет с сыром и помидорами",
+            emoji: "🍳",
+            gradient: "linear-gradient(135deg, #ffd54f, #ef6c00)",
+            time: "10 мин",
+            kcal: "320 ккал",
+            difficulty: "Очень легко",
+            ingredients: ["яйца", "сыр", "помидор", "лук"],
+            extra: [],
+            tags: ["завтрак", "быстро"],
+            steps: recipeSteps["Омлет с сыром и помидорами"],
+          },
+          {
+            title: "Брускетта с томатами и базиликом",
+            emoji: "🍅",
+            gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
+            time: "12 мин",
+            kcal: "240 ккал",
+            difficulty: "Легко",
+            ingredients: ["помидор", "базилик", "чеснок"],
+            extra: ["хлеб", "оливковое масло"],
+            tags: ["итальянское", "закуска"],
+            steps: recipeSteps["Брускетта с томатами и базиликом"],
+          },
+          {
+            title: "Шакшука",
+            emoji: "🍳",
+            gradient: "linear-gradient(135deg, #e57373, #6d1b1b)",
+            time: "20 мин",
+            kcal: "380 ккал",
+            difficulty: "Легко",
+            ingredients: ["яйца", "помидор", "лук", "чеснок"],
+            extra: ["перец болгарский"],
+            tags: ["завтрак", "ближневосточное"],
+            steps: recipeSteps["Шакшука"],
+          },
+          {
+            title: "Фриттата с сыром и зеленью",
+            emoji: "🥧",
+            gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
+            time: "25 мин",
+            kcal: "410 ккал",
+            difficulty: "Просто",
+            ingredients: ["яйца", "сыр", "лук", "базилик"],
+            extra: [],
+            tags: ["сытно", "ужин"],
+            steps: recipeSteps["Фриттата с сыром и зеленью"],
+          },
+          {
+            title: "Томатный суп с базиликом",
+            emoji: "🍲",
+            gradient: "linear-gradient(135deg, #c62828, #6d1b1b)",
+            time: "30 мин",
+            kcal: "180 ккал",
+            difficulty: "Легко",
+            ingredients: ["помидор", "лук", "чеснок", "базилик"],
+            extra: ["сливки"],
+            tags: ["полезно", "обед"],
+            steps: recipeSteps["Томатный суп с базиликом"],
+          },
+          {
+            title: "Чесночные гренки с сыром",
+            emoji: "🧄",
+            gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
+            time: "8 мин",
+            kcal: "290 ккал",
+            difficulty: "Очень легко",
+            ingredients: ["сыр", "чеснок"],
+            extra: ["хлеб", "сливочное масло"],
+            tags: ["перекус", "быстро"],
+            steps: recipeSteps["Чесночные гренки с сыром"],
+          },
+          {
+            title: "Запечённые помидоры с сыром",
+            emoji: "🍅",
+            gradient: "linear-gradient(135deg, #ff7043, #b71c1c)",
+            time: "20 мин",
+            kcal: "220 ккал",
+            difficulty: "Легко",
+            ingredients: ["помидор", "сыр", "чеснок", "базилик"],
+            extra: [],
+            tags: ["полезно", "веган-friendly"],
+            steps: recipeSteps["Запечённые помидоры с сыром"],
+          },
+          {
+            title: "Луковый суп",
+            emoji: "🧅",
+            gradient: "linear-gradient(135deg, #a1887f, #4e342e)",
+            time: "40 мин",
+            kcal: "260 ккал",
+            difficulty: "Средне",
+            ingredients: ["лук", "сыр", "чеснок"],
+            extra: ["бульон", "хлеб"],
+            tags: ["французское", "сытно"],
+            steps: recipeSteps["Луковый суп"],
+          },
+          {
+            title: "Капрезе на скорую руку",
+            emoji: "🥗",
+            gradient: "linear-gradient(135deg, #aed581, #33691e)",
+            time: "5 мин",
+            kcal: "210 ккал",
+            difficulty: "Очень легко",
+            ingredients: ["помидор", "базилик", "сыр"],
+            extra: ["оливковое масло"],
+            tags: ["мгновенно", "лёгкое"],
+            steps: recipeSteps["Капрезе на скорую руку"],
+          },
+          {
+            title: "Яичница с луком и помидорами",
+            emoji: "🍳",
+            gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
+            time: "8 мин",
+            kcal: "300 ккал",
+            difficulty: "Очень легко",
+            ingredients: ["яйца", "помидор", "лук"],
+            extra: [],
+            tags: ["завтрак", "бюджетно"],
+            steps: recipeSteps["Яичница с луком и помидорами"],
+          },
+        ];
+
+        // Saved favorites (in-memory; can be persisted later)
+        const savedRecipes = new Set();
+
+        // Cooking state (dynamic per selected recipe)
+        const cookingRoot = document.querySelector("[data-cooking-root]");
+        let currentStep = 0;
+        let timerLeft = 0;
+        let timerRunning = false;
+        let timerId = null;
+
+        // Global selection (requested contract)
+        window.currentRecipe = window.currentRecipe || "";
+
+        function applyTheme(mode) {
+          const isDark = mode === "dark";
+          body.classList.toggle("dark", isDark);
+          if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+          toggle?.setAttribute("aria-pressed", String(isDark));
+        }
+
+        function clearTimer() {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+          timerRunning = false;
+        }
+
+        function formatMMSS(seconds) {
+          const s = Math.max(0, Math.floor(seconds));
+          const mm = String(Math.floor(s / 60)).padStart(2, "0");
+          const ss = String(s % 60).padStart(2, "0");
+          return `${mm}:${ss}`;
+        }
+
+        function getCurrentRecipe() {
+          if (!window.currentRecipe) return null;
+          return RECIPES.find((r) => r.title === window.currentRecipe) || null;
+        }
+
+        function renderCookingScreen() {
+          if (!cookingRoot) return;
+
+          const recipe = getCurrentRecipe();
+          cookingRoot.innerHTML = "";
+
+          // Empty state: opened Cooking via tab without selecting a recipe
+          if (!recipe) {
+            clearTimer();
+            const wrap = document.createElement("div");
+            wrap.className = "cook-empty";
+            wrap.innerHTML = `
+              <div class="big-emoji" aria-hidden="true">🍳</div>
+              <h2 class="empty-title">Выбери рецепт</h2>
+              <p class="empty-text">Чтобы начать готовить, выбери блюдо в разделе «Рецепты».</p>
+            `;
+            const btn = document.createElement("button");
+            btn.className = "cta";
+            btn.type = "button";
+            btn.textContent = "Перейти к рецептам";
+            btn.addEventListener("click", () => goTo("recipes"));
+            wrap.appendChild(btn);
+            cookingRoot.appendChild(wrap);
+            return;
+          }
+
+          const steps = recipe.steps || recipeSteps[recipe.title] || [];
+          const total = steps.length || 0;
+
+          // Celebration state (after last step)
+          if (currentStep >= total && total > 0) {
+            clearTimer();
+            const header = document.createElement("div");
+            header.className = "cook-header";
+            header.innerHTML = `
+              <h2 class="cook-title">Готовим вместе</h2>
+              <p class="cook-subtitle">${recipe.title} · ${total} шагов</p>
+            `;
+            const wrap = document.createElement("div");
+            wrap.className = "cook-empty";
+            wrap.innerHTML = `
+              <div class="big-emoji" aria-hidden="true">🎉</div>
+              <h2 class="empty-title">Блюдо готово! Приятного аппетита 🍽</h2>
+              <p class="empty-text">Хочешь выбрать что-то ещё? Вернёмся к подборке.</p>
+            `;
+            const btn = document.createElement("button");
+            btn.className = "cta";
+            btn.type = "button";
+            btn.textContent = "К рецептам";
+            btn.addEventListener("click", () => goTo("recipes"));
+            wrap.appendChild(btn);
+            cookingRoot.appendChild(header);
+            cookingRoot.appendChild(wrap);
+            return;
+          }
+
+          // Safety
+          if (total === 0) {
+            clearTimer();
+            const header = document.createElement("div");
+            header.className = "cook-header";
+            header.innerHTML = `
+              <h2 class="cook-title">Готовим вместе</h2>
+              <p class="cook-subtitle">${recipe.title} · 0 шагов</p>
+            `;
+            cookingRoot.appendChild(header);
+            const wrap = document.createElement("div");
+            wrap.className = "cook-empty";
+            wrap.innerHTML = `
+              <div class="big-emoji" aria-hidden="true">🤷‍♂️</div>
+              <h2 class="empty-title">План приготовления не найден</h2>
+              <p class="empty-text">Похоже, для этого рецепта ещё нет шагов. Вернись к рецептам.</p>
+            `;
+            const btn = document.createElement("button");
+            btn.className = "cta";
+            btn.type = "button";
+            btn.textContent = "К рецептам";
+            btn.addEventListener("click", () => goTo("recipes"));
+            wrap.appendChild(btn);
+            cookingRoot.appendChild(wrap);
+            return;
+          }
+
+          const step = steps[currentStep];
+          const percent = Math.round(((currentStep + 1) / total) * 100);
+
+          // Reset timer whenever we (re)render for a new step
+          clearTimer();
+          timerLeft = step.timer || 0;
+
+          const header = document.createElement("div");
+          header.className = "cook-header";
+          header.innerHTML = `
+            <h2 class="cook-title">Готовим вместе</h2>
+            <p class="cook-subtitle">${recipe.title} · ${total} шагов</p>
+          `;
+
+          const card = document.createElement("div");
+          card.className = "step-card";
+
+          const hero = document.createElement("div");
+          hero.className = "step-hero";
+          hero.style.background = step.gradient;
+          const heroEmoji = document.createElement("div");
+          heroEmoji.className = "step-emoji";
+          heroEmoji.textContent = step.emoji;
+          hero.appendChild(heroEmoji);
+
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "step-body";
+
+          const progressTop = document.createElement("div");
+          progressTop.className = "progress-top";
+          progressTop.innerHTML = `
+            <div class="progress-step">Шаг ${currentStep + 1} из ${total}</div>
+            <div class="progress-pct">${percent}%</div>
+          `;
+
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          const fill = document.createElement("div");
+          fill.className = "fill";
+          fill.style.width = `${percent}%`;
+          bar.appendChild(fill);
+
+          const title = document.createElement("h3");
+          title.className = "step-title";
+          title.textContent = step.title;
+
+          const desc = document.createElement("p");
+          desc.className = "step-desc";
+          desc.textContent = step.description;
+
+          bodyEl.appendChild(progressTop);
+          bodyEl.appendChild(bar);
+          bodyEl.appendChild(title);
+          bodyEl.appendChild(desc);
+
+          // Timer block (only if timer > 0)
+          let timeEl = null;
+          let startPauseBtn = null;
+          let resetBtn = null;
+
+          if ((step.timer || 0) > 0) {
+            const timer = document.createElement("div");
+            timer.className = "timer";
+
+            timeEl = document.createElement("div");
+            timeEl.className = "time";
+            timeEl.textContent = formatMMSS(timerLeft);
+
+            const actions = document.createElement("div");
+            actions.className = "timer-actions";
+
+            startPauseBtn = document.createElement("button");
+            startPauseBtn.className = "btn primary";
+            startPauseBtn.type = "button";
+            startPauseBtn.textContent = "Старт";
+
+            resetBtn = document.createElement("button");
+            resetBtn.className = "btn secondary";
+            resetBtn.type = "button";
+            resetBtn.textContent = "Сброс";
+
+            actions.appendChild(startPauseBtn);
+            actions.appendChild(resetBtn);
+
+            timer.appendChild(timeEl);
+            timer.appendChild(actions);
+            bodyEl.appendChild(timer);
+
+            function tick() {
+              timerLeft -= 1;
+              if (timerLeft <= 0) {
+                timerLeft = 0;
+                clearTimer();
+                if (timeEl) timeEl.textContent = "Готово!";
+                if (startPauseBtn) startPauseBtn.textContent = "Старт";
+                return;
+              }
+              if (timeEl) timeEl.textContent = formatMMSS(timerLeft);
+            }
+
+            startPauseBtn.addEventListener("click", () => {
+              if (!timerRunning) {
+                if (timerLeft <= 0) {
+                  timerLeft = step.timer || 0;
+                  if (timeEl) timeEl.textContent = formatMMSS(timerLeft);
+                }
+                timerRunning = true;
+                startPauseBtn.textContent = "Пауза";
+                timerId = setInterval(tick, 1000);
+              } else {
+                clearTimer();
+                startPauseBtn.textContent = "Старт";
+              }
+            });
+
+            resetBtn.addEventListener("click", () => {
+              clearTimer();
+              timerLeft = step.timer || 0;
+              if (timeEl) timeEl.textContent = formatMMSS(timerLeft);
+              if (startPauseBtn) startPauseBtn.textContent = "Старт";
+            });
+          }
+
+          // Navigation buttons
+          const navRow = document.createElement("div");
+          navRow.className = "nav-row";
+
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "btn secondary";
+          back.textContent = "Назад";
+
+          const next = document.createElement("button");
+          next.type = "button";
+          next.className = "btn primary";
+          next.textContent = currentStep === total - 1 ? "Завершить 🎉" : "Далее";
+
+          const isFirst = currentStep === 0;
+          if (isFirst) {
+            back.classList.add("disabled");
+            back.setAttribute("disabled", "disabled");
+          }
+
+          back.addEventListener("click", () => {
+            if (currentStep === 0) return;
+            currentStep -= 1;
+            renderCookingScreen();
+          });
+
+          next.addEventListener("click", () => {
+            if (currentStep >= total - 1) {
+              currentStep = total; // triggers celebration state
+              renderCookingScreen();
+              return;
+            }
+            currentStep += 1;
+            renderCookingScreen();
+          });
+
+          navRow.appendChild(back);
+          navRow.appendChild(next);
+          bodyEl.appendChild(navRow);
+
+          card.appendChild(hero);
+          card.appendChild(bodyEl);
+
+          cookingRoot.appendChild(header);
+          cookingRoot.appendChild(card);
+        }
+
+        function uniq(arr) {
+          return Array.from(new Set(arr));
+        }
+
+        function computeMatch(recipe) {
+          const used = recipe.ingredients.filter((i) => userIngredients.includes(i));
+          const missingFromIngredients = recipe.ingredients.filter((i) => !userIngredients.includes(i));
+          const missing = uniq([...(missingFromIngredients || []), ...(recipe.extra || [])]);
+          const total = used.length + missing.length;
+          const matchPct = total === 0 ? 0 : Math.round((used.length / total) * 100);
+          return { used, missing, total, matchPct };
+        }
+
+        function badgeText(match) {
+          if (match.missing.length === 0) return "✨ Идеально подходит!";
+          return `✓ ${match.used.length} из ${match.total} ингредиентов`;
+        }
+
+        function updateHeaderBadges() {
+          if (favBadge) {
+            const n = savedRecipes.size;
+            favBadge.textContent = String(n);
+            favBadge.toggleAttribute("hidden", n === 0);
+          }
+          if (listBadge) {
+            // Placeholder for later shopping list logic
+            listBadge.textContent = "0";
+            listBadge.setAttribute("hidden", "hidden");
+          }
+        }
+
+        function renderRecipes() {
+          if (!recipesListEl) return;
+
+          // Compute match + sort DESC by matchPct
+          const computed = RECIPES.map((r) => ({ ...r, match: computeMatch(r) })).sort(
+            (a, b) => b.match.matchPct - a.match.matchPct,
+          );
+
+          // Subtitle (always 10 for now, but keep it dynamic)
+          if (recipesSubtitleEl) recipesSubtitleEl.textContent = `${computed.length} идей из твоих продуктов`;
+
+          // Re-render cards (stagger by 50ms)
+          recipesListEl.innerHTML = "";
+
+          computed.forEach((r, idx) => {
+            const { used, missing, matchPct } = r.match;
+            const hero = document.createElement("div");
+            hero.className = "hero";
+            hero.style.background = r.gradient;
+
+            const badge = document.createElement("div");
+            badge.className = "match-badge" + (missing.length === 0 ? " is-perfect" : "");
+            badge.textContent = badgeText(r.match);
+
+            const saveBtn = document.createElement("button");
+            saveBtn.className = "save-btn";
+            saveBtn.type = "button";
+            saveBtn.setAttribute("aria-label", "Save recipe");
+            const heart = document.createElement("span");
+            heart.className = "heart";
+            heart.textContent = savedRecipes.has(r.title) ? "❤️" : "🤍";
+            saveBtn.appendChild(heart);
+
+            const dishEmoji = document.createElement("div");
+            dishEmoji.className = "hero-emoji";
+            dishEmoji.textContent = r.emoji;
+
+            hero.appendChild(badge);
+            hero.appendChild(saveBtn);
+            hero.appendChild(dishEmoji);
+
+            const bodyEl = document.createElement("div");
+            bodyEl.className = "recipe-body";
+
+            const title = document.createElement("h3");
+            title.className = "recipe-title";
+            title.textContent = r.title;
+
+            const meta = document.createElement("div");
+            meta.className = "meta";
+            meta.innerHTML = `
+              <span>⏱ ${r.time}</span>
+              <span>🔥 ${r.kcal}</span>
+              <span>⭐ ${r.difficulty}</span>
+            `;
+
+            const usedLabel = document.createElement("p");
+            usedLabel.className = "row-label";
+            usedLabel.textContent = "Используется:";
+
+            const usedRow = document.createElement("div");
+            usedRow.className = "pill-row";
+            used.forEach((i) => {
+              const p = document.createElement("span");
+              p.className = "pill used";
+              p.textContent = i;
+              usedRow.appendChild(p);
+            });
+
+            const missingWrap = document.createElement("div");
+            if (missing.length > 0) {
+              const missLabel = document.createElement("p");
+              missLabel.className = "row-label miss";
+              missLabel.textContent = "Не хватает:";
+              const missRow = document.createElement("div");
+              missRow.className = "pill-row";
+              missing.forEach((i) => {
+                const p = document.createElement("span");
+                p.className = "pill missing";
+                p.textContent = i;
+                missRow.appendChild(p);
+              });
+              missingWrap.appendChild(missLabel);
+              missingWrap.appendChild(missRow);
+            }
+
+            const tagsRow = document.createElement("div");
+            tagsRow.className = "tags-row";
+            (r.tags || []).forEach((t) => {
+              const tag = document.createElement("span");
+              tag.className = "mini-tag";
+              tag.textContent = t;
+              tagsRow.appendChild(tag);
+            });
+
+            bodyEl.appendChild(title);
+            bodyEl.appendChild(meta);
+            bodyEl.appendChild(usedLabel);
+            bodyEl.appendChild(usedRow);
+            if (missing.length > 0) bodyEl.appendChild(missingWrap);
+            bodyEl.appendChild(tagsRow);
+
+            const card = document.createElement("article");
+            card.className = "recipe-card";
+            card.style.animationDelay = `${idx * 50}ms`;
+            card.setAttribute("data-match", String(matchPct));
+            card.appendChild(hero);
+            card.appendChild(bodyEl);
+
+            // Card click -> Cooking screen
+            card.addEventListener("click", () => {
+              // Save selected recipe globally and reset step state
+              window.currentRecipe = r.title;
+              currentStep = 0;
+              goTo("cooking");
+              renderCookingScreen();
+            });
+
+            // Save click (prevent card navigation)
+            saveBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (savedRecipes.has(r.title)) savedRecipes.delete(r.title);
+              else savedRecipes.add(r.title);
+              heart.textContent = savedRecipes.has(r.title) ? "❤️" : "🤍";
+              updateHeaderBadges();
+            });
+
+            recipesListEl.appendChild(card);
+          });
+
+          updateHeaderBadges();
+        }
+
+        function goTo(tabId, opts = { focusTab: false }) {
+          const id = ORDER.includes(tabId) ? tabId : "home";
+          current = id;
+
+          // Tabs active state
+          for (const t of tabs) {
+            const isActive = t.dataset.tab === id;
+            t.classList.toggle("is-active", isActive);
+            if (isActive) {
+              t.setAttribute("aria-current", "page");
+              if (opts.focusTab) t.focus();
+            } else {
+              t.removeAttribute("aria-current");
+            }
+          }
+
+          // Slide screens
+          const idx = Math.max(0, ORDER.indexOf(id));
+          if (screensEl) screensEl.style.transform = `translateX(${-idx * 100}%)`;
+
+          // Update aria-hidden for screens
+          for (const s of screenEls) {
+            const isActive = s.dataset.screen === id;
+            s.setAttribute("aria-hidden", String(!isActive));
+          }
+
+          // Stop timers when leaving cooking screen
+          if (id !== "cooking") clearTimer();
+
+          // Render cooking screen on enter
+          if (id === "cooking") renderCookingScreen();
+        }
+
+        // Initialize: saved preference -> system preference -> light
+        const savedTheme = localStorage.getItem(STORAGE_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") {
+          applyTheme(savedTheme);
+        } else if (window.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
+          applyTheme("dark");
+        } else {
+          applyTheme("light");
+        }
+
+        toggle?.addEventListener("click", () => {
+          const next = body.classList.contains("dark") ? "light" : "dark";
+          applyTheme(next);
+          try {
+            localStorage.setItem(STORAGE_KEY, next);
+          } catch {
+            // Ignore storage errors (private mode, blocked storage, etc.)
+          }
+        });
+
+        // Tabs -> navigate with slide
+        for (const t of tabs) {
+          t.addEventListener("click", () => goTo(t.dataset.tab || "home"));
+        }
+
+        // CTA navigation
+        startBtn?.addEventListener("click", () => goTo("products"));
+        findBtn?.addEventListener("click", () => goTo("recipes"));
+
+        // Ingredient chips toggle
+        for (const c of chips) {
+          c.addEventListener("click", () => c.classList.toggle("is-active"));
+          c.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              c.classList.toggle("is-active");
+            }
+          });
+          c.setAttribute("tabindex", "0");
+          c.setAttribute("role", "button");
+          c.setAttribute("aria-pressed", c.classList.contains("is-active") ? "true" : "false");
+          c.addEventListener("click", () =>
+            c.setAttribute("aria-pressed", c.classList.contains("is-active") ? "true" : "false"),
+          );
+        }
+
+        // Initial state
+        goTo("home");
+
+        // Recipes interactions
+        function setActiveFilter(id) {
+          activeFilter = id;
+          for (const f of filterEls) {
+            const isActive = f.dataset.filter === id;
+            f.classList.toggle("is-active", isActive);
+            f.setAttribute("aria-selected", isActive ? "true" : "false");
+          }
+          // For now: re-render only for animation / visual feedback.
+          renderRecipes();
+        }
+
+        for (const f of filterEls) {
+          f.addEventListener("click", () => setActiveFilter(f.dataset.filter || "all"));
+        }
+
+        openFavoritesBtn?.addEventListener("click", () => goTo("favorites", { focusTab: true }));
+        openListBtn?.addEventListener("click", () => goTo("list", { focusTab: true }));
+
+        // Render recipes once on load (data-driven)
+        renderRecipes();
+
+        // Ensure cooking screen is valid on first open via tab
+        renderCookingScreen();
+      })();
+    </script>
+  </body>
+</html>
+
