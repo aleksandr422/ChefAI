@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+.DS_Store
+*.local
+.vite
+*.log
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+vite.config.d.ts
+vite.config.js
