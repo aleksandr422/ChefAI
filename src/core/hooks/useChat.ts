@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { cryptoRandomId, sendMessageToChef } from "../services/chefApi";
-import type { ChatMessage } from "../types";
+import { RECIPES } from "../data/recipes";
+import type { ChatMessage, Recipe } from "../types";
 
 export function useChat() {
   const messages = useAppStore((s) => s.chatMessages);
@@ -25,19 +26,16 @@ export function useChat() {
       setLoading(true);
 
       try {
-        const history = useAppStore.getState().chatMessages;
-        const reply = await sendMessageToChef(trimmed, history);
-        append(reply);
-      } catch (err) {
-        append({
-          id: cryptoRandomId(),
-          role: "assistant",
-          content:
-            err instanceof Error
-              ? `Не получилось связаться с шефом: ${err.message}`
-              : "Не получилось связаться с шефом.",
-          createdAt: Date.now(),
+        const state = useAppStore.getState();
+        const history = state.chatMessages;
+        const currentRecipe: Recipe | null = state.currentRecipeTitle
+          ? RECIPES.find((r) => r.title === state.currentRecipeTitle) ?? null
+          : null;
+
+        const reply = await sendMessageToChef(trimmed, history, {
+          currentRecipe,
         });
+        append(reply);
       } finally {
         setLoading(false);
       }

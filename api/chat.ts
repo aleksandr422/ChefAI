@@ -1,0 +1,148 @@
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import OpenAI, { APIError } from "openai";
+import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
+
+const SYSTEM_PROMPT = [
+  "Ты — Шеф ChefAI. Дружелюбный профессиональный повар.",
+  "",
+  "Правила:",
+  "• Отвечай 2–4 предложениями, без воды и вступлений.",
+  "• Обращайся на «ты». Никаких «уважаемый пользователь».",
+  "• Знаешь: замены ингредиентов, упрощения рецептов, технику, температуру, тайминг.",
+  "• 1–2 уместных эмодзи на ответ — не больше.",
+  "• Если в контексте есть текущее блюдо — упоминай его при ответе.",
+  "• Если вопрос не про готовку — мягко верни к кулинарии.",
+].join("\n");
+
+const MAX_HISTORY = 20;
+const MAX_MESSAGE_LEN = 2000;
+
+interface RecipeContext {
+  title: string;
+  ingredients?: string[];
+  steps?: { title: string; description: string }[];
+}
+
+interface ChatRequestBody {
+  message?: unknown;
+  history?: unknown;
+  currentRecipe?: unknown;
+}
+
+function buildRecipeSystemMessage(recipe: RecipeContext): string {
+  const lines: string[] = [
+    `Пользователь сейчас готовит блюдо: «${recipe.title}».`,
+  ];
+  if (recipe.ingredients?.length) {
+    lines.push(`Ингредиенты: ${recipe.ingredients.join(", ")}.`);
+  }
+  if (recipe.steps?.length) {
+    const stepsTxt = recipe.steps
+      .map((s, i) => `${i + 1}. ${s.title} — ${s.description}`)
+      .join("\n");
+    lines.push("Шаги рецепта:\n" + stepsTxt);
+  }
+  return lines.join("\n");
+}
+
+function isValidRecipe(value: unknown): value is RecipeContext {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Record<string, unknown>;
+  return typeof r.title === "string";
+}
+
+function isHistoryItem(
+  v: unknown,
+): v is { role: "user" | "assistant"; content: string } {
+  if (!v || typeof v !== "object") return false;
+  const r = v as Record<string, unknown>;
+  return (
+    (r.role === "user" || r.role === "assistant") && typeof r.content === "string"
+  );
+}
+
+export default async function handler(
+  req: VercelRequest,
+  res: VercelResponse,
+): Promise<void> {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    console.error("OPENAI_API_KEY is not set");
+    res.status(500).json({ error: "Сервер не настроен" });
+    return;
+  }
+
+  const body = (req.body ?? {}) as ChatRequestBody;
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) {
+    res.status(400).json({ error: "Пустое сообщение" });
+    return;
+  }
+  if (message.length > MAX_MESSAGE_LEN) {
+    res.status(400).json({ error: "Сообщение слишком длинное" });
+    return;
+  }
+
+  const history = Array.isArray(body.history)
+    ? body.history.filter(isHistoryItem).slice(-MAX_HISTORY)
+    : [];
+
+  const messages: ChatCompletionMessageParam[] = [
+    { role: "system", content: SYSTEM_PROMPT },
+  ];
+
+  if (isValidRecipe(body.currentRecipe)) {
+    messages.push({
+      role: "system",
+      content: buildRecipeSystemMessage(body.currentRecipe),
+    });
+  }
+
+  for (const m of history) {
+    messages.push({ role: m.role, content: m.content });
+  }
+  messages.push({ role: "user", content: message });
+
+  const client = new OpenAI({ apiKey });
+
+  try {
+    const completion = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0.6,
+      max_tokens: 350,
+      messages,
+    });
+
+    const reply = completion.choices[0]?.message?.content?.trim();
+    if (!reply) {
+      res.status(502).json({ error: "Шеф пока недоступен" });
+      return;
+    }
+
+    res.status(200).json({ reply });
+  } catch (err) {
+    if (err instanceof APIError) {
+      if (err.status === 429) {
+        res
+          .status(429)
+          .json({ error: "Слишком много запросов, попробуй через минуту" });
+        return;
+      }
+      if (err.status === 401) {
+        console.error("OpenAI auth failed");
+        res.status(500).json({ error: "Неверный ключ API" });
+        return;
+      }
+      console.error("OpenAI API error:", err.status, err.message);
+    } else {
+      console.error("Unexpected error in /api/chat:", err);
+    }
+    res.status(502).json({ error: "Шеф пока недоступен" });
+  }
+}
