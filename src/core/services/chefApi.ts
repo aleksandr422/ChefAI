@@ -1,82 +1,78 @@
-import type { ChatMessage } from "../types";
-
-const SYSTEM_PROMPT =
-  "Ты — Шеф ChefAI, дружелюбный шеф-повар. Отвечай коротко и по делу на русском. " +
-  "Помогай с заменой ингредиентов, упрощением рецептов, советами по технике.";
-
-const MOCK_REPLIES: Record<string, string> = {
-  "чем заменить сливки":
-    "Сливки можно заменить смесью молока (200 мл) + 50 г сливочного масла, или сметаной 20%, или кокосовыми сливками для веган-варианта. Текстура будет чуть легче.",
-  "можно без духовки":
-    "Да! Большинство блюд я могу адаптировать под сковороду или мультиварку. Скажи, какое блюдо готовишь — предложу замену под крышкой на медленном огне.",
-  соус:
-    "Самый универсальный соус: 2 ст. ложки оливкового масла + зубчик чеснока + щепотка соли + базилик. Подходит к пасте, овощам и мясу.",
-};
-
-function mockReply(message: string): string {
-  const lower = message.toLowerCase().trim().replace(/[?.!…]+$/u, "");
-  for (const [key, reply] of Object.entries(MOCK_REPLIES)) {
-    if (lower.includes(key)) return reply;
-  }
-  return `Ок, понял: «${message}». Расскажи чуть больше — какие продукты есть и сколько у тебя времени, и я предложу вариант.`;
-}
+import type { ChatMessage, Recipe } from "../types";
 
 export interface SendMessageOptions {
+  currentRecipe?: Recipe | null;
   signal?: AbortSignal;
 }
 
+const FALLBACK_MESSAGE = "Кажется, я отвлёкся, попробуй ещё раз 🤔";
+
 /**
- * Send a message to ChefAI assistant.
+ * Send a message to the ChefAI assistant via the /api/chat serverless function.
  *
- * STUB IMPLEMENTATION — returns a mock reply with simulated latency.
- * To wire to Claude: replace the body with a fetch to your backend proxy.
- * The API key MUST live on the server, never on the client.
- *
- * Example backend (Node):
- *   const res = await anthropic.messages.create({
- *     model: "claude-opus-4-7",
- *     max_tokens: 512,
- *     system: SYSTEM_PROMPT,
- *     messages: history.map(m => ({ role: m.role, content: m.content })),
- *   });
+ * The OpenAI API key lives ONLY on the server (process.env.OPENAI_API_KEY).
+ * Network/server errors are converted into a friendly assistant reply so the UI
+ * can render them as a normal chat bubble.
  */
 export async function sendMessageToChef(
   message: string,
   history: ChatMessage[] = [],
-  _options: SendMessageOptions = {},
+  options: SendMessageOptions = {},
 ): Promise<ChatMessage> {
-  // Reference args so they're considered used (placeholder for real impl).
-  void history;
-  void SYSTEM_PROMPT;
+  const payload = {
+    message,
+    history: history.map((m) => ({ role: m.role, content: m.content })),
+    ...(options.currentRecipe
+      ? {
+          currentRecipe: {
+            title: options.currentRecipe.title,
+            ingredients: options.currentRecipe.ingredients,
+            steps: options.currentRecipe.steps.map((s) => ({
+              title: s.title,
+              description: s.description,
+            })),
+          },
+        }
+      : {}),
+  };
 
-  await new Promise((resolve) => setTimeout(resolve, 600 + Math.random() * 600));
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: options.signal,
+    });
 
-  // --- Real implementation (uncomment and remove mock when backend is ready) ---
-  // const res = await fetch("/api/chat", {
-  //   method: "POST",
-  //   headers: { "Content-Type": "application/json" },
-  //   signal: _options.signal,
-  //   body: JSON.stringify({
-  //     system: SYSTEM_PROMPT,
-  //     messages: [
-  //       ...history.map((m) => ({ role: m.role, content: m.content })),
-  //       { role: "user", content: message },
-  //     ],
-  //   }),
-  // });
-  // if (!res.ok) throw new Error(`Chat request failed: ${res.status}`);
-  // const data = (await res.json()) as { reply: string };
-  // return {
-  //   id: crypto.randomUUID(),
-  //   role: "assistant",
-  //   content: data.reply,
-  //   createdAt: Date.now(),
-  // };
+    if (!res.ok) {
+      let serverError: string | null = null;
+      try {
+        const data = (await res.json()) as { error?: unknown };
+        if (typeof data.error === "string") serverError = data.error;
+      } catch {
+        // Body wasn't JSON — fall back to generic message.
+      }
+      return assistantMessage(serverError ?? FALLBACK_MESSAGE);
+    }
 
+    const data = (await res.json()) as { reply?: unknown };
+    if (typeof data.reply !== "string" || !data.reply.trim()) {
+      return assistantMessage(FALLBACK_MESSAGE);
+    }
+    return assistantMessage(data.reply.trim());
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    return assistantMessage(FALLBACK_MESSAGE);
+  }
+}
+
+function assistantMessage(content: string): ChatMessage {
   return {
     id: cryptoRandomId(),
     role: "assistant",
-    content: mockReply(message),
+    content,
     createdAt: Date.now(),
   };
 }
