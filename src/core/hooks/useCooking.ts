@@ -10,6 +10,8 @@ export interface CookingState {
   finished: boolean;
   timerLeft: number;
   timerRunning: boolean;
+  servings: number;
+  setServings: (n: number) => void;
   goNext: () => void;
   goBack: () => void;
   startPauseTimer: () => void;
@@ -26,9 +28,14 @@ export function useCooking(): CookingState {
   const total = recipe?.steps.length ?? 0;
 
   const [step, setStep] = useState(0);
+  const [servings, setServingsState] = useState(recipe?.baseServings ?? 2);
   const [timerLeft, setTimerLeft] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const intervalRef = useRef<number | null>(null);
+
+  const setServings = useCallback((n: number) => {
+    setServingsState(Math.min(12, Math.max(1, n)));
+  }, []);
 
   const clearTimer = useCallback(() => {
     if (intervalRef.current !== null) {
@@ -38,9 +45,10 @@ export function useCooking(): CookingState {
     setTimerRunning(false);
   }, []);
 
-  // Reset step state when recipe changes
+  // Reset step + servings when recipe changes
   useEffect(() => {
     setStep(0);
+    setServingsState(recipe?.baseServings ?? 2);
     clearTimer();
     const initial = recipe?.steps[0]?.timer ?? 0;
     setTimerLeft(initial);
@@ -110,6 +118,8 @@ export function useCooking(): CookingState {
     finished: total > 0 && step >= total,
     timerLeft,
     timerRunning,
+    servings,
+    setServings,
     goNext,
     goBack,
     startPauseTimer,

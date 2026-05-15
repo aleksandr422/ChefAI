@@ -1,6 +1,6 @@
 export type Theme = "light" | "dark";
 
-export type TabId = "home" | "products" | "recipes" | "cooking" | "favorites" | "list";
+export type TabId = "home" | "products" | "recipes" | "cooking" | "favorites";
 
 export type RecipeFilter = "all" | "healthier" | "cheaper" | "faster";
 
@@ -12,10 +12,19 @@ export interface RecipeStep {
   timer: number;
 }
 
+export interface IngredientItem {
+  name: string;
+  amount: number | null;
+  unit: string;
+}
+
 export interface Recipe {
   title: string;
   emoji: string;
   gradient: string;
+  image: string;
+  baseServings: number;
+  ingredientsList: IngredientItem[];
   time: string;
   kcal: string;
   difficulty: string;

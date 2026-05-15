@@ -1,11 +1,12 @@
 import { useCooking } from "@core/hooks/useCooking";
 import { useNavigation } from "@core/hooks/useNavigation";
 import { StepCard } from "@/components/cooking/StepCard";
+import { ServingsControl } from "@/components/cooking/ServingsControl";
 
 export function CookingScreen() {
   const { goTo } = useNavigation();
   const cooking = useCooking();
-  const { recipe, step, total, finished, timerLeft, timerRunning } = cooking;
+  const { recipe, step, total, finished, timerLeft, timerRunning, servings, setServings } = cooking;
 
   if (!recipe) {
     return (
@@ -56,8 +57,18 @@ export function CookingScreen() {
           <p className="cook-subtitle">{recipe.title} · {total} шагов</p>
         </div>
 
+        <ServingsControl
+          servings={servings}
+          onDecrement={() => setServings(servings - 1)}
+          onIncrement={() => setServings(servings + 1)}
+        />
+
         <StepCard
           step={currentStep}
+          recipeImage={recipe.image}
+          ingredientsList={recipe.ingredientsList}
+          baseServings={recipe.baseServings}
+          servings={servings}
           index={step}
           total={total}
           isFirst={step === 0}

@@ -1,5 +1,8 @@
+import { useState } from "react";
 import type { MatchResult, Recipe } from "@core/types";
 import { badgeText } from "@core/utils/match";
+
+type ImgState = "loading" | "loaded" | "failed";
 
 interface Props {
   recipe: Recipe;
@@ -19,6 +22,15 @@ export function RecipeCard({
   onSelect,
 }: Props) {
   const { used, missing, matchPct } = match;
+  const [imgState, setImgState] = useState<ImgState>("loading");
+
+  const heroClass = [
+    "hero",
+    imgState === "loaded" ? "hero-loaded" : "",
+    imgState === "failed" ? "hero-failed" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <article
@@ -27,10 +39,36 @@ export function RecipeCard({
       data-match={matchPct}
       onClick={onSelect}
     >
-      <div className="hero" style={{ background: recipe.gradient }}>
+      <div
+        className={heroClass}
+        style={imgState === "loaded" ? { backgroundImage: `url(${recipe.image})` } : undefined}
+        role="img"
+        aria-label={recipe.title}
+      >
+        {/* Hidden probe image — drives the state machine */}
+        <img
+          key={recipe.image}
+          src={recipe.image}
+          alt=""
+          aria-hidden="true"
+          style={{ display: "none" }}
+          onLoad={() => setImgState("loaded")}
+          onError={() => setImgState("failed")}
+        />
+
+        {/* Gradient + emoji fallback — visible only when image fails */}
+        <div
+          className="hero-fallback"
+          style={{ background: recipe.gradient }}
+          aria-hidden="true"
+        >
+          <span className="fallback-emoji">{recipe.emoji}</span>
+        </div>
+
         <div className={`match-badge${missing.length === 0 ? " is-perfect" : ""}`}>
           {badgeText(match)}
         </div>
+
         <button
           className="save-btn"
           type="button"
@@ -42,7 +80,6 @@ export function RecipeCard({
         >
           <span className="heart">{isFavorite ? "❤️" : "🤍"}</span>
         </button>
-        <div className="hero-emoji">{recipe.emoji}</div>
       </div>
 
       <div className="recipe-body">

@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import type { ChatMessage, RecipeFilter, TabId, Theme } from "../types";
-import { CHIP_TO_INGREDIENT, DEFAULT_ACTIVE_CHIPS } from "../data/ingredients";
+import { DEFAULT_ACTIVE_IDS } from "../data/ingredients";
 import { storage } from "./storage";
 
 const KEY_THEME = "chefai_theme";
 const KEY_FAVORITES = "chefai_favorites";
 const KEY_CHIPS = "chefai_chips";
+const KEY_CUSTOM = "chefai_custom";
 
 function loadTheme(): Theme {
   const saved = storage.getItem(KEY_THEME);
@@ -29,12 +30,23 @@ function loadFavorites(): string[] {
 
 function loadChips(): string[] {
   const raw = storage.getItem(KEY_CHIPS);
-  if (!raw) return DEFAULT_ACTIVE_CHIPS;
+  if (!raw) return DEFAULT_ACTIVE_IDS;
   try {
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : DEFAULT_ACTIVE_CHIPS;
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : DEFAULT_ACTIVE_IDS;
   } catch {
-    return DEFAULT_ACTIVE_CHIPS;
+    return DEFAULT_ACTIVE_IDS;
+  }
+}
+
+function loadCustom(): string[] {
+  const raw = storage.getItem(KEY_CUSTOM);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
   }
 }
 
@@ -47,6 +59,7 @@ interface AppState {
 
   activeChipIds: string[];
   freeTextIngredients: string;
+  customIngredients: string[];
 
   favorites: string[];
 
@@ -64,7 +77,9 @@ interface AppState {
   setRecipeFilter: (f: RecipeFilter) => void;
 
   toggleChip: (chipId: string) => void;
+  setActiveChips: (ids: string[]) => void;
   setFreeText: (text: string) => void;
+  addCustomIngredient: (name: string) => void;
 
   toggleFavorite: (title: string) => void;
   isFavorite: (title: string) => boolean;
@@ -83,6 +98,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   activeChipIds: loadChips(),
   freeTextIngredients: "",
+  customIngredients: loadCustom(),
 
   favorites: loadFavorites(),
 
@@ -112,7 +128,20 @@ export const useAppStore = create<AppState>((set, get) => ({
     storage.setItem(KEY_CHIPS, JSON.stringify(next));
     set({ activeChipIds: next });
   },
+  setActiveChips: (ids) => {
+    storage.setItem(KEY_CHIPS, JSON.stringify(ids));
+    set({ activeChipIds: ids });
+  },
   setFreeText: (text) => set({ freeTextIngredients: text }),
+  addCustomIngredient: (name) => {
+    const normalized = name.trim();
+    if (!normalized) return;
+    const current = get().customIngredients;
+    if (current.includes(normalized)) return;
+    const next = [...current, normalized];
+    storage.setItem(KEY_CUSTOM, JSON.stringify(next));
+    set({ customIngredients: next });
+  },
 
   toggleFavorite: (title) => {
     const fav = get().favorites;
@@ -128,12 +157,6 @@ export const useAppStore = create<AppState>((set, get) => ({
 }));
 
 export function selectUserIngredients(state: AppState): string[] {
-  const fromChips = state.activeChipIds
-    .map((id) => CHIP_TO_INGREDIENT[id])
-    .filter((x): x is string => Boolean(x));
-  const fromText = state.freeTextIngredients
-    .split(/[,\n]/)
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return Array.from(new Set([...fromChips, ...fromText]));
+  // activeChipIds are now the lowercase ingredient names directly
+  return Array.from(new Set(state.activeChipIds));
 }

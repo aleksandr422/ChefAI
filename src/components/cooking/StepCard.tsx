@@ -1,8 +1,16 @@
-import type { RecipeStep } from "@core/types";
+import { useState, useEffect } from "react";
+import type { IngredientItem, RecipeStep } from "@core/types";
 import { formatMMSS } from "@core/utils/time";
+import { IngredientsPanel } from "./IngredientsPanel";
+
+type ImgState = "loading" | "loaded" | "failed";
 
 interface Props {
   step: RecipeStep;
+  recipeImage: string;
+  ingredientsList: IngredientItem[];
+  baseServings: number;
+  servings: number;
   index: number;
   total: number;
   isFirst: boolean;
@@ -17,6 +25,10 @@ interface Props {
 
 export function StepCard({
   step,
+  recipeImage,
+  ingredientsList,
+  baseServings,
+  servings,
   index,
   total,
   isFirst,
@@ -32,9 +44,42 @@ export function StepCard({
   const showTimer = (step.timer || 0) > 0;
   const timerDone = showTimer && timerLeft === 0 && !timerRunning;
 
+  const [imgState, setImgState] = useState<ImgState>("loading");
+  // Reset when the recipe changes
+  useEffect(() => { setImgState("loading"); }, [recipeImage]);
+
+  const stepHeroClass = [
+    "step-hero",
+    imgState === "loaded" ? "step-hero-loaded" : "",
+    imgState === "failed" ? "step-hero-failed" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <div className="step-card">
-      <div className="step-hero" style={{ background: step.gradient }}>
+      <div
+        className={stepHeroClass}
+        style={imgState === "loaded" ? { backgroundImage: `url(${recipeImage})` } : undefined}
+        role="img"
+        aria-label={step.title}
+      >
+        {/* Hidden probe — drives load state */}
+        <img
+          key={recipeImage}
+          src={recipeImage}
+          alt=""
+          aria-hidden="true"
+          style={{ display: "none" }}
+          onLoad={() => setImgState("loaded")}
+          onError={() => setImgState("failed")}
+        />
+        {/* Fallback gradient shown when image fails */}
+        <div
+          className="step-hero-fallback"
+          style={{ background: step.gradient }}
+          aria-hidden="true"
+        />
         <div className="step-emoji">{step.emoji}</div>
       </div>
       <div className="step-body">
@@ -47,6 +92,13 @@ export function StepCard({
         </div>
 
         <h3 className="step-title">{step.title}</h3>
+
+        <IngredientsPanel
+          ingredientsList={ingredientsList}
+          baseServings={baseServings}
+          servings={servings}
+        />
+
         <p className="step-desc">{step.description}</p>
 
         {showTimer && (

@@ -14,9 +14,8 @@ import { ProductsScreen } from "@/screens/ProductsScreen";
 import { RecipesScreen } from "@/screens/RecipesScreen";
 import { CookingScreen } from "@/screens/CookingScreen";
 import { FavoritesScreen } from "@/screens/FavoritesScreen";
-import { ListScreen } from "@/screens/ListScreen";
 
-const ORDER: TabId[] = ["home", "products", "recipes", "cooking", "favorites", "list"];
+const ORDER: TabId[] = ["home", "products", "recipes", "cooking", "favorites"];
 
 export default function App() {
   // Apply dark/light to <body>
@@ -39,7 +38,6 @@ export default function App() {
         <RecipesScreen />
         <CookingScreen />
         <FavoritesScreen />
-        <ListScreen />
       </div>
 
       <ChatFab />

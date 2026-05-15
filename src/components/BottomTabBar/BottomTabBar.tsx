@@ -13,7 +13,6 @@ const TABS: TabDef[] = [
   { id: "recipes", icon: "📖", label: "Рецепты" },
   { id: "cooking", icon: "🔥", label: "Готовим" },
   { id: "favorites", icon: "❤️", label: "Избр." },
-  { id: "list", icon: "🛒", label: "Список" },
 ];
 
 export function BottomTabBar() {

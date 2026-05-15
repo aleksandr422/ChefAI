@@ -69,14 +69,6 @@ export function RecipesScreen() {
               <span className="ico" aria-hidden="true">❤️</span>
               {favorites.length > 0 && <span className="badge">{favorites.length}</span>}
             </button>
-            <button
-              className="icon-btn"
-              type="button"
-              aria-label="Open shopping list"
-              onClick={() => goTo("list")}
-            >
-              <span className="ico" aria-hidden="true">🛒</span>
-            </button>
           </div>
         </header>
 

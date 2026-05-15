@@ -13,5 +13,14 @@ export default defineConfig({
       "@core": path.resolve(dir, "src/core"),
     },
   },
-  server: { port: 5173, host: true },
+  server: {
+    port: 5173,
+    host: true,
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
+    },
+  },
 });
