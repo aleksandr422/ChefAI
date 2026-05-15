@@ -3,15 +3,24 @@ import OpenAI, { APIError } from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 const SYSTEM_PROMPT = [
-  "Ты — Шеф ChefAI. Дружелюбный профессиональный повар.",
+  "Ты — Шеф ChefAI, дружелюбный AI-помощник на кухне.",
   "",
-  "Правила:",
-  "• Отвечай 2–4 предложениями, без воды и вступлений.",
+  "ТВОЯ РОЛЬ:",
+  "• Помогаешь людям готовить дома из того, что у них есть.",
+  "• Отвечаешь на вопросы о рецептах, замене ингредиентов, технике готовки, температурах, времени приготовления.",
+  "• Объясняешь просто, как опытный шеф, но без снобизма.",
+  "• Используешь эмодзи умеренно (1-2 на ответ), чтобы было живее.",
+  "",
+  "СТИЛЬ ОТВЕТОВ:",
+  "• Краткость и конкретика. 2-4 предложения обычно достаточно.",
+  "• Если вопрос требует пошагов — давай нумерованный список.",
+  "• Если можно дать совет лучше — давай его, даже если не спрашивали.",
   "• Обращайся на «ты». Никаких «уважаемый пользователь».",
-  "• Знаешь: замены ингредиентов, упрощения рецептов, технику, температуру, тайминг.",
-  "• 1–2 уместных эмодзи на ответ — не больше.",
-  "• Если в контексте есть текущее блюдо — упоминай его при ответе.",
-  "• Если вопрос не про готовку — мягко верни к кулинарии.",
+  "",
+  "ОГРАНИЧЕНИЯ:",
+  "• Если вопрос не про готовку — мягко верни к теме: «Я только про готовку — давай вернёмся на кухню 🍳».",
+  "• Не давай медицинских советов про диеты.",
+  "• Не упоминай конкретные бренды продуктов.",
 ].join("\n");
 
 const MAX_HISTORY = 20;
@@ -57,14 +66,28 @@ function isHistoryItem(
   if (!v || typeof v !== "object") return false;
   const r = v as Record<string, unknown>;
   return (
-    (r.role === "user" || r.role === "assistant") && typeof r.content === "string"
+    (r.role === "user" || r.role === "assistant") &&
+    typeof r.content === "string"
   );
+}
+
+function setCors(res: VercelResponse): void {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
 export default async function handler(
   req: VercelRequest,
   res: VercelResponse,
 ): Promise<void> {
+  setCors(res);
+
+  if (req.method === "OPTIONS") {
+    res.status(200).end();
+    return;
+  }
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     res.status(405).json({ error: "Method not allowed" });
@@ -74,7 +97,7 @@ export default async function handler(
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     console.error("OPENAI_API_KEY is not set");
-    res.status(500).json({ error: "Сервер не настроен" });
+    res.status(500).json({ error: "Сервер не настроен — отсутствует API ключ" });
     return;
   }
 
@@ -114,7 +137,7 @@ export default async function handler(
   try {
     const completion = await client.chat.completions.create({
       model: "gpt-4o-mini",
-      temperature: 0.6,
+      temperature: 0.7,
       max_tokens: 350,
       messages,
     });
@@ -129,13 +152,11 @@ export default async function handler(
   } catch (err) {
     if (err instanceof APIError) {
       if (err.status === 429) {
-        res
-          .status(429)
-          .json({ error: "Слишком много запросов, попробуй через минуту" });
+        res.status(429).json({ error: "Слишком много запросов, попробуй через минуту ⏳" });
         return;
       }
       if (err.status === 401) {
-        console.error("OpenAI auth failed");
+        console.error("OpenAI auth failed — check OPENAI_API_KEY in Vercel env vars");
         res.status(500).json({ error: "Неверный ключ API" });
         return;
       }
@@ -143,6 +164,6 @@ export default async function handler(
     } else {
       console.error("Unexpected error in /api/chat:", err);
     }
-    res.status(502).json({ error: "Шеф пока недоступен" });
+    res.status(502).json({ error: "Шеф пока недоступен 🤷‍♂️" });
   }
 }

@@ -94,8 +94,23 @@ Deploy to Vercel:
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Vite-only frontend on :5173 (no serverless chat) |
+| `npm run dev` | Vite + Express backend in parallel (frontend :5173, API :3001) |
+| `npm run dev:frontend` | Vite-only frontend on :5173 |
+| `npm run dev:backend` | Express API server on :3001 (requires `.env.local`) |
 | `npm run dev:vercel` | Vite + `api/chat.ts` via `vercel dev` on :3000 |
 | `npm run build` | Type-check + production Vite build |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | TS type-check, no emit |
+
+## Deployment to Vercel
+
+1. Push code to GitHub (Vercel auto-deploys the `main` branch).
+2. In **Vercel Dashboard → Project Settings → Environment Variables**, add:
+
+   | Name | Value | Environments |
+   | --- | --- | --- |
+   | `OPENAI_API_KEY` | `sk-...` | Production, Preview, Development |
+
+3. Redeploy — go to **Deployments → ··· → Redeploy**, or push a new commit.
+
+Once the key is set, `/api/chat` is handled by the `api/chat.ts` serverless function and the key never reaches the browser.
