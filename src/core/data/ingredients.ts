@@ -27,7 +27,7 @@ export const CATEGORIES: Category[] = [
   { id: "vegetables", emoji: "🥬",  label: "Овощи"      },
   { id: "fruits",     emoji: "🍎",  label: "Фрукты"     },
   { id: "dairy",      emoji: "🥛",  label: "Молочка"    },
-  { id: "meat",       emoji: "🍗",  label: "Мясо и рыба"},
+  { id: "meat",       emoji: "🍗",  label: "Мясо"       },
   { id: "grains",     emoji: "🌾",  label: "Крупы"      },
   { id: "spices",     emoji: "🧂",  label: "Специи"     },
   { id: "other",      emoji: "🥫",  label: "Прочее"     },

@@ -9,6 +9,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔪",
       gradient: "linear-gradient(135deg, #aed581, #558b2f)",
       timer: 0,
+      cues: {
+        readiness: "Кубики 1-2 см — одинаковые по размеру для равномерной готовки",
+      },
     },
     {
       title: "Взбей яйца",
@@ -17,6 +20,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🥚",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 60,
+      cues: {
+        readiness: "Однородная жёлтая смесь без полос белка",
+        warning: "Не взбивай слишком долго — омлет станет жёстким",
+      },
     },
     {
       title: "Обжарь начинку",
@@ -25,6 +32,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 240,
+      cues: {
+        readiness: "Лук прозрачный, помидоры мягкие и пустили сок",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Залей яйцами",
@@ -33,6 +44,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍳",
       gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
       timer: 240,
+      cues: {
+        readiness: "Края схватились, центр ещё нежный и чуть дрожит",
+        warning: "Не поднимай крышку раньше — пар делает омлет воздушным",
+        heat: "Слабый (3 из 9)",
+      },
     },
     {
       title: "Подавай!",
@@ -41,6 +57,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍽",
       gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
       timer: 0,
+      cues: {
+        readiness: "Подавай сразу — омлет опадёт и остынет через несколько минут",
+      },
     },
   ],
 
@@ -52,6 +71,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍞",
       gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
       timer: 0,
+      cues: {
+        readiness: "Ломтики 1.5 см — одинаковые, чтобы прожарились равномерно",
+      },
     },
     {
       title: "Обжарь хлеб",
@@ -60,6 +82,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔥",
       gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
       timer: 240,
+      cues: {
+        readiness: "Золотистая корочка с обеих сторон, внутри ещё мягкий",
+        warning: "Хлеб быстро горит на сухой сковороде — следи и не отходи",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Натри чесноком",
@@ -68,6 +95,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧄",
       gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
       timer: 0,
+      cues: {
+        readiness: "Натирай пока хлеб горячий — аромат лучше впитается",
+      },
     },
     {
       title: "Подготовь томаты",
@@ -76,6 +106,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
       timer: 0,
+      cues: {
+        readiness: "Смесь блестит от масла и пахнет базиликом — готово",
+      },
     },
     {
       title: "Собери и подавай",
@@ -84,6 +117,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🥗",
       gradient: "linear-gradient(135deg, #aed581, #33691e)",
       timer: 0,
+      cues: {
+        readiness: "Подавай немедленно — хлеб размокнет уже через 5 минут",
+      },
     },
   ],
 
@@ -95,6 +131,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 300,
+      cues: {
+        readiness: "Лук прозрачный и мягкий — но НЕ коричневый",
+        warning: "Чеснок горчит если пережарен — клади последним и не более 1 минуты",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Добавь помидоры",
@@ -103,6 +144,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
       timer: 480,
+      cues: {
+        readiness: "Соус загустел, объём уменьшился на треть",
+        warning: "Помешивай каждые 2-3 минуты — томаты пригорают снизу",
+        heat: "Средний-слабый (4 из 9)",
+      },
     },
     {
       title: "Сделай лунки",
@@ -111,6 +157,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🥚",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 0,
+      cues: {
+        readiness: "Лунки достаточно глубокие — яйцо не вытечет поверх соуса",
+      },
     },
     {
       title: "Запеки яйца",
@@ -119,6 +168,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍳",
       gradient: "linear-gradient(135deg, #e57373, #6d1b1b)",
       timer: 360,
+      cues: {
+        readiness: "Белок полностью белый и непрозрачный, желток ещё дрожит",
+        warning: "Сними с огня чуть раньше — яйца доготовятся под крышкой",
+        heat: "Слабый (2-3 из 9)",
+      },
     },
     {
       title: "Подавай!",
@@ -127,6 +181,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍽",
       gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
       timer: 0,
+      cues: {
+        readiness: "Подавай горячим прямо на сковороде — блюдо быстро остывает",
+      },
     },
   ],
 
@@ -138,6 +195,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔥",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 0,
+      cues: {
+        readiness: "Духовка греется 10-15 минут — ставь сковороду только в полностью горячую",
+      },
     },
     {
       title: "Подготовь основу",
@@ -145,6 +205,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🥚",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 0,
+      cues: {
+        readiness: "Однородная жёлтая смесь без полос белка",
+      },
     },
     {
       title: "Обжарь лук",
@@ -152,6 +215,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
       timer: 180,
+      cues: {
+        readiness: "Лук мягкий и слегка золотистый — не коричневый",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Залей яйцами",
@@ -160,6 +227,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍳",
       gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
       timer: 180,
+      cues: {
+        readiness: "Края начали схватываться — пора в духовку",
+        warning: "Не перемешивай после заливки — должна получиться ровная поверхность",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Запеки в духовке",
@@ -167,6 +239,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🥧",
       gradient: "linear-gradient(135deg, #ffb74d, #e65100)",
       timer: 720,
+      cues: {
+        readiness: "Золотистая корочка, центр не дрожит при покачивании",
+        warning: "Если корочка темнеет раньше срока — накрой фольгой",
+        heat: "Духовка 180°C",
+      },
     },
     {
       title: "Подавай!",
@@ -175,6 +252,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍽",
       gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
       timer: 0,
+      cues: {
+        readiness: "Постой 2 минуты — нарезать будет значительно проще",
+      },
     },
   ],
 
@@ -186,6 +266,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔪",
       gradient: "linear-gradient(135deg, #aed581, #558b2f)",
       timer: 0,
+      cues: {
+        readiness: "Кожица легко снимается после кипятка — если нет, подержи ещё 30 секунд",
+      },
     },
     {
       title: "Обжарь основу",
@@ -194,6 +277,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 300,
+      cues: {
+        readiness: "Лук прозрачный, чеснок ароматный — но не потемнел",
+        warning: "Чеснок не должен потемнеть — горчит и испортит суп",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Туши помидоры",
@@ -202,6 +290,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #c62828, #6d1b1b)",
       timer: 900,
+      cues: {
+        readiness: "Соус густой и тёмно-красный, объём уменьшился вдвое",
+        warning: "Помешивай каждые 3-4 минуты чтобы не пригорело снизу",
+        heat: "Средний (4-5 из 9)",
+      },
     },
     {
       title: "Добавь базилик и сливки",
@@ -210,6 +303,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🌿",
       gradient: "linear-gradient(135deg, #aed581, #33691e)",
       timer: 120,
+      cues: {
+        readiness: "Цвет стал нежно-оранжевым, аромат базилика усилился",
+        warning: "Не доводи до кипения со сливками — могут свернуться",
+        heat: "Слабый (3 из 9)",
+      },
     },
     {
       title: "Пюрируй и подавай",
@@ -218,6 +316,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍲",
       gradient: "linear-gradient(135deg, #c62828, #6d1b1b)",
       timer: 0,
+      cues: {
+        readiness: "Бархатная однородная текстура без комочков",
+        warning: "Осторожно с горячим блендером — прикрывай крышку полотенцем",
+      },
     },
   ],
 
@@ -228,6 +330,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧀",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 0,
+      cues: {
+        readiness: "Мелкая тёртка — сыр плавится быстрее и равномернее",
+      },
     },
     {
       title: "Сделай масло",
@@ -236,6 +341,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧈",
       gradient: "linear-gradient(135deg, #ffe082, #ff8f00)",
       timer: 0,
+      cues: {
+        readiness: "Однородная паста без кусочков масла — значит масло достаточно мягкое",
+      },
     },
     {
       title: "Намажь хлеб",
@@ -243,6 +351,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍞",
       gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
       timer: 0,
+      cues: {
+        readiness: "Равномерный слой масла и сыра до самых краёв хлеба",
+      },
     },
     {
       title: "Запеки",
@@ -251,6 +362,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔥",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 300,
+      cues: {
+        readiness: "Сыр расплавился и слегка пузырится, корочка золотистая",
+        warning: "Проверяй каждую минуту после 4 — сыр быстро подгорает",
+        heat: "Духовка 200°C",
+      },
     },
   ],
 
@@ -261,6 +377,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔥",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 0,
+      cues: {
+        readiness: "Духовка нагревается 10-15 минут — важно для равномерной корочки",
+      },
     },
     {
       title: "Подготовь помидоры",
@@ -269,6 +388,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #ff7043, #b71c1c)",
       timer: 0,
+      cues: {
+        readiness: "Срез смотрит вверх — сок не вытечет, а сыр ляжет ровно",
+      },
     },
     {
       title: "Добавь чеснок и сыр",
@@ -276,6 +398,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧀",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 0,
+      cues: {
+        readiness: "Равномерный слой сыра покрывает весь срез до краёв",
+      },
     },
     {
       title: "Запеки",
@@ -283,6 +408,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧀",
       gradient: "linear-gradient(135deg, #ff7043, #b71c1c)",
       timer: 900,
+      cues: {
+        readiness: "Помидоры мягкие, сыр золотистый и слегка пузырится",
+        warning: "Не передержи — помидоры превратятся в кашу",
+        heat: "Духовка 190°C",
+      },
     },
     {
       title: "Подавай!",
@@ -290,6 +420,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍽",
       gradient: "linear-gradient(135deg, #ffcc80, #fb8c00)",
       timer: 0,
+      cues: {
+        readiness: "Дай 2-3 минуты остыть — горячий сок из помидоров обожжёт",
+      },
     },
   ],
 
@@ -301,6 +434,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #a1887f, #4e342e)",
       timer: 1500,
+      cues: {
+        readiness: "Лук золотисто-карамельного цвета и сладкий на вкус — без горечи",
+        warning: "Если начал гореть — добавь ложку воды и убавь огонь",
+        heat: "Слабый (3 из 9)",
+      },
     },
     {
       title: "Добавь чеснок",
@@ -308,6 +446,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧄",
       gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
       timer: 60,
+      cues: {
+        readiness: "Сильный чесночный аромат — ровно 1 минута",
+        warning: "Не пережарь — горчит и не исправить",
+        heat: "Слабый (3 из 9)",
+      },
     },
     {
       title: "Влей бульон",
@@ -315,6 +458,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍲",
       gradient: "linear-gradient(135deg, #a1887f, #4e342e)",
       timer: 900,
+      cues: {
+        readiness: "Суп насыщенного цвета, лук равномерно распределён",
+        heat: "Слабый-средний (4 из 9)",
+      },
     },
     {
       title: "Подготовь гренки",
@@ -322,6 +469,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍞",
       gradient: "linear-gradient(135deg, #d4a574, #8b5a2b)",
       timer: 0,
+      cues: {
+        readiness: "Хлеб подсох, сыр натёрт равномерно — покрывает весь срез",
+      },
     },
     {
       title: "Запеки и подавай",
@@ -330,6 +480,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧀",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 180,
+      cues: {
+        readiness: "Сыр расплавился и слегка подрумянился",
+        warning: "Под грилем горит очень быстро — следи и не отходи",
+        heat: "Гриль, максимум",
+      },
     },
   ],
 
@@ -341,6 +496,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
       timer: 0,
+      cues: {
+        readiness: "Ломтики 5 мм — одинаковые, выложены внахлёст для красивой подачи",
+      },
     },
     {
       title: "Добавь сыр",
@@ -349,6 +507,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧀",
       gradient: "linear-gradient(135deg, #ffd54f, #f9a825)",
       timer: 0,
+      cues: {
+        readiness: "Чередование красного и белого — классический полосатый узор капрезе",
+      },
     },
     {
       title: "Заправь и подавай",
@@ -357,6 +518,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🌿",
       gradient: "linear-gradient(135deg, #aed581, #33691e)",
       timer: 0,
+      cues: {
+        readiness: "Подавай немедленно — базилик темнеет при контакте с маслом",
+      },
     },
   ],
 
@@ -367,6 +531,9 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🔪",
       gradient: "linear-gradient(135deg, #aed581, #558b2f)",
       timer: 0,
+      cues: {
+        readiness: "Крупные кубики помидоров — не разварятся за 2 минуты на сковороде",
+      },
     },
     {
       title: "Обжарь лук",
@@ -374,6 +541,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🧅",
       gradient: "linear-gradient(135deg, #ff8a65, #d84315)",
       timer: 180,
+      cues: {
+        readiness: "Лук мягкий и слегка золотистый — но не хрустящий",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Добавь помидоры",
@@ -381,6 +552,10 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍅",
       gradient: "linear-gradient(135deg, #ff8c5a, #c93b1e)",
       timer: 120,
+      cues: {
+        readiness: "Помидоры пустили сок и слегка размягчились, но держат форму",
+        heat: "Средний (5 из 9)",
+      },
     },
     {
       title: "Разбей яйца",
@@ -389,6 +564,11 @@ const recipeSteps: Record<string, RecipeStep[]> = {
       emoji: "🍳",
       gradient: "linear-gradient(135deg, #ffb300, #ef6c00)",
       timer: 180,
+      cues: {
+        readiness: "Белок полностью белый и непрозрачный, желток ещё жидкий",
+        warning: "Не поднимай крышку раньше — пар равномерно пропекает белок",
+        heat: "Слабый (2-3 из 9)",
+      },
     },
   ],
 };

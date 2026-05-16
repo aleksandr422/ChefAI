@@ -2,6 +2,8 @@ import type { ChatMessage, Recipe } from "../types";
 
 export interface SendMessageOptions {
   currentRecipe?: Recipe | null;
+  chefName?: string;
+  chefDescription?: string;
   signal?: AbortSignal;
 }
 
@@ -22,6 +24,8 @@ export async function sendMessageToChef(
   const payload = {
     message,
     history: history.map((m) => ({ role: m.role, content: m.content })),
+    chefName: options.chefName ?? null,
+    chefDescription: options.chefDescription ?? null,
     ...(options.currentRecipe
       ? {
           currentRecipe: {

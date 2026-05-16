@@ -1,8 +1,19 @@
 export type Theme = "light" | "dark";
 
+export interface ChefSelection {
+  presetId: string;
+  name: string;
+}
+
 export type TabId = "home" | "products" | "recipes" | "cooking" | "favorites";
 
 export type RecipeFilter = "all" | "healthier" | "cheaper" | "faster";
+
+export interface StepCues {
+  readiness?: string;
+  warning?: string;
+  heat?: string;
+}
 
 export interface RecipeStep {
   title: string;
@@ -10,6 +21,7 @@ export interface RecipeStep {
   emoji: string;
   gradient: string;
   timer: number;
+  cues?: StepCues;
 }
 
 export interface IngredientItem {

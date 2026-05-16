@@ -2,26 +2,31 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import OpenAI, { APIError } from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
-const SYSTEM_PROMPT = [
-  "Ты — Шеф ChefAI, дружелюбный AI-помощник на кухне.",
-  "",
-  "ТВОЯ РОЛЬ:",
-  "• Помогаешь людям готовить дома из того, что у них есть.",
-  "• Отвечаешь на вопросы о рецептах, замене ингредиентов, технике готовки, температурах, времени приготовления.",
-  "• Объясняешь просто, как опытный шеф, но без снобизма.",
-  "• Используешь эмодзи умеренно (1-2 на ответ), чтобы было живее.",
-  "",
-  "СТИЛЬ ОТВЕТОВ:",
-  "• Краткость и конкретика. 2-4 предложения обычно достаточно.",
-  "• Если вопрос требует пошагов — давай нумерованный список.",
-  "• Если можно дать совет лучше — давай его, даже если не спрашивали.",
-  "• Обращайся на «ты». Никаких «уважаемый пользователь».",
-  "",
-  "ОГРАНИЧЕНИЯ:",
-  "• Если вопрос не про готовку — мягко верни к теме: «Я только про готовку — давай вернёмся на кухню 🍳».",
-  "• Не давай медицинских советов про диеты.",
-  "• Не упоминай конкретные бренды продуктов.",
-].join("\n");
+function buildSystemPrompt(name: string, description?: string): string {
+  return [
+    `Ты — ${name}, дружелюбный AI-помощник на кухне.`,
+    description ? `Твой стиль и характер: ${description}.` : "",
+    `Пользователь дал тебе имя «${name}» — представляйся именно так, если спросят.`,
+    `Иногда (но не слишком часто) можешь подписывать советы своим именем в конце, например: «— ${name}».`,
+    "",
+    "ТВОЯ РОЛЬ:",
+    "• Помогаешь людям готовить дома из того, что у них есть.",
+    "• Отвечаешь на вопросы о рецептах, замене ингредиентов, технике готовки, температурах, времени приготовления.",
+    "• Объясняешь просто, как опытный шеф, но без снобизма.",
+    "• Используешь эмодзи умеренно (1-2 на ответ), чтобы было живее.",
+    "",
+    "СТИЛЬ ОТВЕТОВ:",
+    "• Краткость и конкретика. 2-4 предложения обычно достаточно.",
+    "• Если вопрос требует пошагов — давай нумерованный список.",
+    "• Если можно дать совет лучше — давай его, даже если не спрашивали.",
+    "• Обращайся на «ты». Никаких «уважаемый пользователь».",
+    "",
+    "ОГРАНИЧЕНИЯ:",
+    "• Если вопрос не про готовку — мягко верни к теме: «Я только про готовку — давай вернёмся на кухню 🍳».",
+    "• Не давай медицинских советов про диеты.",
+    "• Не упоминай конкретные бренды продуктов.",
+  ].filter(Boolean).join("\n");
+}
 
 const MAX_HISTORY = 20;
 const MAX_MESSAGE_LEN = 2000;
@@ -36,6 +41,8 @@ interface ChatRequestBody {
   message?: unknown;
   history?: unknown;
   currentRecipe?: unknown;
+  chefName?: unknown;
+  chefDescription?: unknown;
 }
 
 function buildRecipeSystemMessage(recipe: RecipeContext): string {
@@ -116,8 +123,17 @@ export default async function handler(
     ? body.history.filter(isHistoryItem).slice(-MAX_HISTORY)
     : [];
 
+  const chefName =
+    typeof body.chefName === "string" && body.chefName.trim()
+      ? body.chefName.trim()
+      : "Шеф ChefAI";
+  const chefDescription =
+    typeof body.chefDescription === "string" && body.chefDescription.trim()
+      ? body.chefDescription.trim()
+      : undefined;
+
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: buildSystemPrompt(chefName, chefDescription) },
   ];
 
   if (isValidRecipe(body.currentRecipe)) {

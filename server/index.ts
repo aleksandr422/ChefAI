@@ -13,17 +13,22 @@ app.use(express.json({ limit: "64kb" }));
 
 // ── System prompt ─────────────────────────────────────────────────────────────
 
-const SYSTEM_PROMPT = [
-  "Ты — Шеф ChefAI. Дружелюбный профессиональный повар.",
-  "",
-  "Правила:",
-  "• Отвечай 2–4 предложениями, без воды и вступлений.",
-  "• Обращайся на «ты». Никаких «уважаемый пользователь».",
-  "• Знаешь: замены ингредиентов, упрощения рецептов, технику, температуру, тайминг.",
-  "• 1–2 уместных эмодзи на ответ — не больше.",
-  "• Если в контексте есть текущее блюдо — упоминай его при ответе.",
-  "• Если вопрос не про готовку — мягко верни к кулинарии.",
-].join("\n");
+function buildSystemPrompt(name: string, description?: string): string {
+  return [
+    `Ты — ${name}. Дружелюбный профессиональный повар.`,
+    description ? `Твой стиль и характер: ${description}.` : "",
+    `Пользователь дал тебе имя «${name}» — представляйся именно так, если спросят.`,
+    `Иногда (но не слишком часто) можешь подписывать советы своим именем в конце, например: «— ${name}».`,
+    "",
+    "Правила:",
+    "• Отвечай 2–4 предложениями, без воды и вступлений.",
+    "• Обращайся на «ты». Никаких «уважаемый пользователь».",
+    "• Знаешь: замены ингредиентов, упрощения рецептов, технику, температуру, тайминг.",
+    "• 1–2 уместных эмодзи на ответ — не больше.",
+    "• Если в контексте есть текущее блюдо — упоминай его при ответе.",
+    "• Если вопрос не про готовку — мягко верни к кулинарии.",
+  ].filter(Boolean).join("\n");
+}
 
 const MAX_HISTORY = 20;
 const MAX_MESSAGE_LEN = 2000;
@@ -81,6 +86,8 @@ app.post("/api/chat", async (req, res) => {
     message?: unknown;
     history?: unknown;
     currentRecipe?: unknown;
+    chefName?: unknown;
+    chefDescription?: unknown;
   };
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -97,9 +104,18 @@ app.post("/api/chat", async (req, res) => {
     ? body.history.filter(isHistoryItem).slice(-MAX_HISTORY)
     : [];
 
+  const chefName =
+    typeof body.chefName === "string" && body.chefName.trim()
+      ? body.chefName.trim()
+      : "Шеф ChefAI";
+  const chefDescription =
+    typeof body.chefDescription === "string" && body.chefDescription.trim()
+      ? body.chefDescription.trim()
+      : undefined;
+
   // Build the messages array for OpenAI
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: buildSystemPrompt(chefName, chefDescription) },
   ];
 
   if (isValidRecipe(body.currentRecipe)) {

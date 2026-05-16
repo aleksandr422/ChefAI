@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { cryptoRandomId, sendMessageToChef } from "../services/chefApi";
+import { CHEF_KEY } from "../hooks/useChef";
+import { CHEF_PRESETS } from "../data/chefs";
 import { RECIPES } from "../data/recipes";
 import type { ChatMessage, Recipe } from "../types";
 
@@ -32,8 +34,21 @@ export function useChat() {
           ? RECIPES.find((r) => r.title === state.currentRecipeTitle) ?? null
           : null;
 
+        let chefName: string | undefined;
+        let chefDescription: string | undefined;
+        try {
+          const raw = localStorage.getItem(CHEF_KEY);
+          if (raw) {
+            const { presetId, name } = JSON.parse(raw) as { presetId?: string; name?: string };
+            chefName = name;
+            chefDescription = CHEF_PRESETS.find((p) => p.id === presetId)?.description;
+          }
+        } catch { /* ignore */ }
+
         const reply = await sendMessageToChef(trimmed, history, {
           currentRecipe,
+          chefName,
+          chefDescription,
         });
         append(reply);
       } finally {

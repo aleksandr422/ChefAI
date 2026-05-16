@@ -45,7 +45,8 @@ export function StepCard({
   const timerDone = showTimer && timerLeft === 0 && !timerRunning;
 
   const [imgState, setImgState] = useState<ImgState>("loading");
-  // Reset when the recipe changes
+
+  // Reset hero image probe when recipe changes
   useEffect(() => { setImgState("loading"); }, [recipeImage]);
 
   const stepHeroClass = [
@@ -100,6 +101,38 @@ export function StepCard({
         />
 
         <p className="step-desc">{step.description}</p>
+
+        {step.cues && (
+          <div className="cues-block">
+            {step.cues.readiness && (
+              <div className="cue cue-ready">
+                <span className="cue-icon">✓</span>
+                <div>
+                  <span className="cue-label">Готовность</span>
+                  <p>{step.cues.readiness}</p>
+                </div>
+              </div>
+            )}
+            {step.cues.warning && (
+              <div className="cue cue-warn">
+                <span className="cue-icon">⚠️</span>
+                <div>
+                  <span className="cue-label">Важно</span>
+                  <p>{step.cues.warning}</p>
+                </div>
+              </div>
+            )}
+            {step.cues.heat && (
+              <div className="cue cue-heat">
+                <span className="cue-icon">🔥</span>
+                <div>
+                  <span className="cue-label">Огонь</span>
+                  <p>{step.cues.heat}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {showTimer && (
           <div className="timer">
