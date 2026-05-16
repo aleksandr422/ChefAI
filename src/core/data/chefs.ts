@@ -36,4 +36,10 @@ export const CHEF_PRESETS: ChefPreset[] = [
     description: "Тёплая, домашняя, всегда найдёт что приготовить",
     image: "/avatars/chef-5.png",
   },
+  {
+    id: "amanda",
+    name: "Аманда",
+    description: "Креативный шеф нового поколения, обожает фьюжн и неожиданные сочетания",
+    image: "/avatars/chef-6.png",
+  },
 ];
