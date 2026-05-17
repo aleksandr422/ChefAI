@@ -1,10 +1,11 @@
 import { Home, Carrot, BookOpen, Flame, Heart } from "lucide-react";
+import type { LucideProps } from "lucide-react";
 import { useNavigation } from "@core/hooks/useNavigation";
 import type { TabId } from "@core/types";
 
 interface TabDef {
   id: TabId;
-  Icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
+  Icon: React.ComponentType<LucideProps>;
   label: string;
 }
 
