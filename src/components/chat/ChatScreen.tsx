@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useChat } from "@core/hooks/useChat";
 import { useNavigation } from "@core/hooks/useNavigation";
 import { useChef } from "@core/hooks/useChef";
+import { useAppStore } from "@core/store/useAppStore";
 import { QUICK_REPLIES } from "@core/data/recipes";
 import { MessageBubble, TypingBubble } from "./MessageBubble";
 import { QuickReplies } from "./QuickReplies";
@@ -10,10 +11,18 @@ import { ChefAvatar } from "./ChefAvatar";
 import { ChefOnboarding } from "./ChefOnboarding";
 import { ChefSettings } from "./ChefSettings";
 
+const EXAMPLE_CHIPS = [
+  { icon: "💡", text: "Что приготовить из помидоров и яиц?" },
+  { icon: "🔄", text: "Чем заменить сливки?" },
+  { icon: "🌡", text: "На каком огне жарить лук?" },
+  { icon: "⏱", text: "Как понять что мясо готово?" },
+];
+
 export function ChatScreen() {
   const { closeChat } = useNavigation();
   const { messages, loading, send, clear } = useChat();
   const { chef, saveChef } = useChef();
+  const showToast = useAppStore((s) => s.showToast);
   const [showSettings, setShowSettings] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -89,9 +98,27 @@ export function ChatScreen() {
         {isEmpty && (
           <div className="chat-empty">
             <div className="chat-empty-avatar">
-              <ChefAvatar presetId={presetId} size={72} />
+              <ChefAvatar presetId={presetId} size={80} />
             </div>
-            {`Привет! Я ${displayName} 👋 Спрашивай что угодно про готовку!`}
+            <h3 className="chat-empty-heading">Привет! Я {displayName} 👋</h3>
+            <p className="chat-empty-body">
+              Я твой AI-помощник на кухне. Спрашивай что угодно про готовку —
+              я знаю всё про замены, технику и почему соус не получается.
+            </p>
+            <p className="chat-empty-label">Например, можно спросить:</p>
+            <div className="chat-example-chips">
+              {EXAMPLE_CHIPS.map((chip) => (
+                <button
+                  key={chip.text}
+                  type="button"
+                  className="chat-example-chip"
+                  onClick={() => send(chip.text)}
+                >
+                  <span className="chip-icon">{chip.icon}</span>
+                  <span>{chip.text}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((m) => (
@@ -111,9 +138,17 @@ export function ChatScreen() {
       {showSettings && (
         <ChefSettings
           currentChef={chef}
-          onSave={(updated) => { saveChef(updated); setShowSettings(false); }}
+          onSave={(updated) => {
+            saveChef(updated);
+            setShowSettings(false);
+            showToast(`Шеф изменён на ${updated.name}`);
+          }}
           onCancel={() => setShowSettings(false)}
-          onClearChat={() => { clear(); setShowSettings(false); }}
+          onClearChat={() => {
+            clear();
+            setShowSettings(false);
+            showToast("Чат сброшен");
+          }}
         />
       )}
     </div>

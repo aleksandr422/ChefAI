@@ -6,11 +6,13 @@ import { useAppStore } from "@core/store/useAppStore";
 import { computeMatch } from "@core/utils/match";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 
+
 export function FavoritesScreen() {
   const { favorites, toggleFavorite } = useFavorites();
   const { userIngredients } = useIngredients();
   const { goTo } = useNavigation();
   const setCurrentRecipe = useAppStore((s) => s.setCurrentRecipe);
+  const showToast = useAppStore((s) => s.showToast);
 
   const items = RECIPES.filter((r) => favorites.includes(r.title));
 
@@ -37,7 +39,10 @@ export function FavoritesScreen() {
                 match={computeMatch(r, userIngredients)}
                 index={idx}
                 isFavorite
-                onToggleFavorite={() => toggleFavorite(r.title)}
+                onToggleFavorite={() => {
+                  toggleFavorite(r.title);
+                  showToast("Удалено из избранного");
+                }}
                 onSelect={() => {
                   setCurrentRecipe(r.title);
                   goTo("cooking");

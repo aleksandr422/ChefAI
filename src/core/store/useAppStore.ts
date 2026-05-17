@@ -50,6 +50,11 @@ function loadCustom(): string[] {
   }
 }
 
+interface ToastEntry {
+  id: number;
+  message: string;
+}
+
 interface AppState {
   theme: Theme;
   currentTab: TabId;
@@ -65,6 +70,8 @@ interface AppState {
 
   chatMessages: ChatMessage[];
   chatLoading: boolean;
+
+  toast: ToastEntry | null;
 
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
@@ -87,7 +94,12 @@ interface AppState {
   appendChatMessage: (m: ChatMessage) => void;
   setChatLoading: (v: boolean) => void;
   clearChat: () => void;
+
+  showToast: (message: string) => void;
+  clearToast: () => void;
 }
+
+let _toastCounter = 0;
 
 export const useAppStore = create<AppState>((set, get) => ({
   theme: loadTheme(),
@@ -104,6 +116,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   chatMessages: [],
   chatLoading: false,
+
+  toast: null,
 
   setTheme: (t) => {
     storage.setItem(KEY_THEME, t);
@@ -154,6 +168,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   appendChatMessage: (m) => set({ chatMessages: [...get().chatMessages, m] }),
   setChatLoading: (v) => set({ chatLoading: v }),
   clearChat: () => set({ chatMessages: [] }),
+
+  showToast: (message) => set({ toast: { id: ++_toastCounter, message } }),
+  clearToast: () => set({ toast: null }),
 }));
 
 export function selectUserIngredients(state: AppState): string[] {

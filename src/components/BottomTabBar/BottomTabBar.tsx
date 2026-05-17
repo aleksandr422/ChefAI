@@ -1,18 +1,19 @@
+import { Home, Carrot, BookOpen, Flame, Heart } from "lucide-react";
 import { useNavigation } from "@core/hooks/useNavigation";
 import type { TabId } from "@core/types";
 
 interface TabDef {
   id: TabId;
-  icon: string;
+  Icon: React.ComponentType<{ size?: number; strokeWidth?: number }>;
   label: string;
 }
 
 const TABS: TabDef[] = [
-  { id: "home", icon: "🏠", label: "Главная" },
-  { id: "products", icon: "🥕", label: "Продукты" },
-  { id: "recipes", icon: "📖", label: "Рецепты" },
-  { id: "cooking", icon: "🔥", label: "Готовим" },
-  { id: "favorites", icon: "❤️", label: "Избр." },
+  { id: "home", Icon: Home, label: "Главная" },
+  { id: "products", Icon: Carrot, label: "Продукты" },
+  { id: "recipes", Icon: BookOpen, label: "Рецепты" },
+  { id: "cooking", Icon: Flame, label: "Готовим" },
+  { id: "favorites", Icon: Heart, label: "Избр." },
 ];
 
 export function BottomTabBar() {
@@ -29,7 +30,9 @@ export function BottomTabBar() {
             aria-current={active ? "page" : undefined}
             onClick={() => goTo(t.id)}
           >
-            <div className="tab-icon" aria-hidden="true">{t.icon}</div>
+            <div className="tab-icon" aria-hidden="true">
+              <t.Icon size={22} strokeWidth={active ? 2.5 : 2} />
+            </div>
             <div className="tab-label">{t.label}</div>
           </button>
         );

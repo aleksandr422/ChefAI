@@ -109,10 +109,23 @@ export function RecipeCard({
           </>
         )}
 
-        <div className="tags-row">
-          {recipe.tags.map((t) => (
-            <span key={t} className="mini-tag">{t}</span>
-          ))}
+        <div className="recipe-card-footer">
+          <div className="tags-row">
+            {recipe.tags.map((t) => (
+              <span key={t} className="mini-tag">{t}</span>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="cook-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect();
+            }}
+            aria-label={`Готовить: ${recipe.title}`}
+          >
+            Готовить →
+          </button>
         </div>
       </div>
     </article>

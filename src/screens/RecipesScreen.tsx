@@ -30,6 +30,7 @@ export function RecipesScreen() {
   const recipeFilter = useAppStore((s) => s.recipeFilter);
   const setRecipeFilter = useAppStore((s) => s.setRecipeFilter);
   const setCurrentRecipe = useAppStore((s) => s.setCurrentRecipe);
+  const showToast = useAppStore((s) => s.showToast);
 
   const sorted = useMemo(() => {
     const enriched = RECIPES.map((r) => ({ recipe: r, match: computeMatch(r, userIngredients) }));
@@ -53,23 +54,10 @@ export function RecipesScreen() {
     <section className="screen" data-screen="recipes" aria-label="Recipes">
       <div className="screen-content top">
         <header className="recipes-header">
-          <div>
-            <h2 className="recipes-title">Рецепты для тебя</h2>
-            <p className="recipes-subtitle">
-              {sorted.length} идей из твоих продуктов
-            </p>
-          </div>
-          <div className="recipes-actions">
-            <button
-              className="icon-btn"
-              type="button"
-              aria-label="Open favorites"
-              onClick={() => goTo("favorites")}
-            >
-              <span className="ico" aria-hidden="true">❤️</span>
-              {favorites.length > 0 && <span className="badge">{favorites.length}</span>}
-            </button>
-          </div>
+          <h2 className="recipes-title">Рецепты для тебя</h2>
+          <p className="recipes-subtitle">
+            {sorted.length} идей из твоих продуктов
+          </p>
         </header>
 
         <FilterBar active={recipeFilter} onChange={setRecipeFilter} />
@@ -82,7 +70,11 @@ export function RecipesScreen() {
               match={match}
               index={idx}
               isFavorite={favorites.includes(recipe.title)}
-              onToggleFavorite={() => toggleFavorite(recipe.title)}
+              onToggleFavorite={() => {
+                const isNowFav = !favorites.includes(recipe.title);
+                toggleFavorite(recipe.title);
+                showToast(isNowFav ? "Добавлено в избранное ❤️" : "Удалено из избранного");
+              }}
               onSelect={() => {
                 setCurrentRecipe(recipe.title);
                 goTo("cooking");

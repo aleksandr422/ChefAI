@@ -8,6 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import { BottomTabBar } from "@/components/BottomTabBar/BottomTabBar";
 import { ChatFab } from "@/components/ChatFab/ChatFab";
 import { ChatScreen } from "@/components/chat/ChatScreen";
+import { Toast } from "@/components/Toast/Toast";
 
 import { HomeScreen } from "@/screens/HomeScreen";
 import { ProductsScreen } from "@/screens/ProductsScreen";
@@ -40,8 +41,9 @@ export default function App() {
         <FavoritesScreen />
       </div>
 
-      <ChatFab />
+      {(currentTab === "recipes" || currentTab === "cooking") && <ChatFab />}
       <BottomTabBar />
+      <Toast />
 
       {chatOpen && <ChatScreen />}
     </PhoneFrame>
